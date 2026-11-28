@@ -168,6 +168,95 @@ jobs:
               type Atomic Habits
               key Return
               wait 1.5
+          - fixture: web-static
+            stack: web
+            min_scenes: 3
+          - fixture: web-flask
+            stack: web
+            min_scenes: 3
+            scenes: |
+              ## Dashboard
+              wait 2
+              ## Add a task
+              click text=Tasks
+              fill #task Ship LiveNiro v0.4
+              click #add
+              wait 2
+              ## About
+              click text=About
+              wait 2
+          - fixture: web-vite
+            stack: web
+            actions: |
+              wait 1
+              click #inc
+              click #inc
+              click #inc
+              wait 1.5
+          - fixture: term-c
+            stack: cpp
+            actions: |
+              wait 1
+              type 2
+              key Return
+              type 500
+              key Return
+              wait 1
+              type 1
+              key Return
+              wait 1.5
+          - fixture: term-python
+            stack: python
+            actions: |
+              wait 1
+              type Raian
+              key Return
+              type central processing unit
+              key Return
+              type queue
+              key Return
+              type 1024
+              key Return
+              wait 1.5
+          - fixture: rust-macroquad
+            stack: rust
+            actions: |
+              wait 0.5
+              hold Left 1.5
+              hold Right 2
+          - fixture: go-ebiten
+            stack: go
+            actions: |
+              wait 0.5
+              hold Left 1.5
+              hold Right 2
+          - fixture: dotnet-console
+            stack: dotnet
+            actions: |
+              wait 2
+              type list
+              key Return
+              type add Record the LiveNiro demo
+              key Return
+              type done 1
+              key Return
+              type list
+              key Return
+              wait 1.5
+          - fixture: electron-hello
+            stack: electron
+            actions: |
+              wait 1
+              type Electron works on CI
+              key Tab
+              key Return
+              wait 1.5
+          - fixture: godot-4
+            stack: godot
+            actions: |
+              wait 1
+              hold Left 1.5
+              hold Right 2
     steps:
       - uses: actions/checkout@v4
       - id: demo
@@ -177,6 +266,7 @@ jobs:
           name: ${{ matrix.fixture }}
           duration: "7"
           actions: ${{ matrix.actions }}
+          scenes: ${{ matrix.scenes }}
           readme: ""
           commit: "false"
       - name: Check the detected stack
@@ -184,4 +274,8 @@ jobs:
         run: |
           test "${{ steps.demo.outputs.stack }}" = "${{ matrix.stack }}" \
             || { echo "Expected stack ${{ matrix.stack }}, got '${{ steps.demo.outputs.stack }}'"; exit 1; }
-          test -s ".liveniro/${{ matrix.fixture }}.gif"
+          if [ -n "${{ matrix.min_scenes }}" ]; then
+            test "${{ steps.demo.outputs.scenes }}" -ge "${{ matrix.min_scenes }}" \
+              || { echo "Expected at least ${{ matrix.min_scenes }} scenes, got '${{ steps.demo.outputs.scenes }}'"; exit 1; }
+          fi
+          test -s "${{ steps.demo.outputs.gif }}"
