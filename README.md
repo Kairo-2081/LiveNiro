@@ -23,29 +23,30 @@ push. No server, no hosting bill.
 [Examples](./examples) ·
 [Request a stack](https://github.com/Kairo-2081/LiveNiro/issues/new)
 
-<img src="./docs/media/bounce-classic.gif" alt="Bounce Classic, a C++ iGraphics game, recorded by LiveNiro on a GitHub runner: the main menu, a click on New Game, then the ball rolling and jumping through the first level" width="860" />
+<img src="./docs/media/hero.gif" alt="Four projects recorded by LiveNiro on GitHub runners: a C++ OpenGL game being played, a website clicking through its own pages, a console C program answering a typed menu, and a Qt desktop app with a task being typed and added" width="860" />
 
-<sub>A C++ / OpenGL game, built and played by LiveNiro on a headless Linux runner. No Windows, no MinGW, no human.</sub>
+<sub>A game, a website, a console program and a desktop app: each one detected, built, run and played by LiveNiro on a headless Linux runner, with no human and no config.</sub>
 
 </div>
 
 <div align="center">
 
-[At a glance](#at-a-glance) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
+[At a glance](#at-a-glance) · [Will it work?](#will-it-work-for-my-project) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
 [Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Options](#options) · [Recipes](#recipes) ·
 [Engineering](#engineering) · [Status](#project-status-and-roadmap)
 
 </div>
 
-Every CS student has a project like this: a game for the first-year graphics
-course, a JavaFX app for the OOP lab, a pygame weekend build. It's the most
-interesting thing on their GitHub, and nobody ever sees it run. Recruiters
-don't clone a repo, install a toolchain and double-click a `.bat` file, so the
-project lives and dies as two screenshots.
+Every CS student has projects like these: the game from the first-year graphics
+course, the JavaFX library system from the OOP lab, the console menu from the
+first programming assignment, the web app that was never deployed. They're the
+most interesting things on their GitHub, and nobody ever sees them run.
+Recruiters don't clone a repo, install a toolchain, run `npm install` or
+double-click a `.bat` file, so the project lives and dies as two screenshots.
 
-LiveNiro makes the README show the app actually running, and re-records it
-every time you push, so the demo never goes stale.
+LiveNiro makes the README show the project actually running, whatever it is,
+and re-records it every time you push, so the demo never goes stale.
 
 ## At a glance
 
@@ -62,6 +63,20 @@ every time you push, so the demo never goes stale.
 | **Stays current** | Runs on every push and rewrites only its own block in your README. |
 | **Fast after the first run** | Gradle, Maven and pip downloads are cached; rate-limited downloads are retried. |
 | **Verified** | Every change is tested in CI against three real projects, one per stack. |
+
+## Will it work for my project?
+
+| You built … | LiveNiro … | You add |
+| --- | --- | --- |
+| A **game** (iGraphics, SFML, SDL2, raylib, pygame, Godot, Rust, Go …) | builds it, opens its window, and plays it with your keys | a few lines of `hold Right 2` / `key Up` so it does more than sit on the menu |
+| A **desktop app** (JavaFX, Swing, Qt, tkinter, Electron, .NET …) | builds it and records its window, dialogs included | optional clicks and typing (`click`, `type`, `focus` for dialogs) |
+| A **website or web app** (React, Vite, Next, Django, Flask, Spring Boot, PHP, plain HTML …) | starts the server, finds its port, and clicks through every page on its own | nothing; or a script with selectors like `click text=Sign in` |
+| A **console program** (C, C++, Python, Java, Rust, Go, .NET) | runs it in a terminal window | the answers to its prompts: `type 2`, `key Return` |
+| Something else that runs on Linux | asks you how to start it, listing what it found | `run:` (and `setup:` / `build:` if needed) |
+
+It won't work for programs that only build on Windows (WinForms, WPF, Windows-only
+iGraphics templates), or web apps that need a database server or other services
+it can't start by itself; for those, start the service in `setup:`.
 
 ## Showcase
 
@@ -192,7 +207,10 @@ jobs:
 ```
 
 Push. A minute or two later your README has a live demo under its first
-heading, and `.liveniro/` holds `demo.gif`, `demo.mp4` and `demo.png`.
+heading, and `.liveniro/` holds `demo.gif`, `demo.mp4` and `demo.png`. The same
+file works for a game, a desktop app, a website or a console program: LiveNiro
+works out which one it is. For a website with no script, you get a gallery of
+its pages instead of a single GIF.
 
 To choose where the demo goes, put these two markers anywhere in your README.
 LiveNiro owns what's between them and never touches the rest of the file:
@@ -214,8 +232,13 @@ flowchart LR
     B --> C[Install toolchain<br/>restore cache]
     C --> D[Build<br/>retry on 429 / timeouts]
     D --> E[Start a virtual screen<br/>Xvfb + software OpenGL]
-    E --> F[Launch the app,<br/>wait for its window]
-    F --> G[Record the window<br/>while the input script plays]
+    E --> W{What is it?}
+    W -->|game or desktop app| F1[Open its window]
+    W -->|website| F2[Start the server, find its port,<br/>open it in Chrome]
+    W -->|console program| F3[Run it in a terminal]
+    F1 --> G[Record while the script plays<br/>or, for a website, tour its pages]
+    F2 --> G
+    F3 --> G
     G --> H[GIF + MP4 + poster]
     H --> I[Update the README block,<br/>commit with skip ci]
 ```
