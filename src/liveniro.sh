@@ -1,7 +1,18 @@
 #!/usr/bin/env bash
 # LiveNiro: build a desktop project, run it on a virtual screen, record it.
 # Works inside the GitHub Action and locally (see README, "Run it locally").
-set -euo pipefail
+set -Eeuo pipefail
+# Never exit silently: say which step stopped the run (set -E carries this into functions).
+on_error() {
+  local code=$? where="${BASH_SOURCE[1]:-liveniro.sh}"
+  where="${where##*/src/}"
+  if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+    echo "::error title=LiveNiro::Stopped at $where line $1 (exit $code): $2" >&2
+  else
+    echo "[liveniro] error: stopped at $where line $1 (exit $code): $2" >&2
+  fi
+}
+trap 'on_error "$LINENO" "$BASH_COMMAND"' ERR
 
 LN_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(pwd)"
