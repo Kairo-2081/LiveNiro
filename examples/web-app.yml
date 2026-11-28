@@ -1,0 +1,32 @@
+# A web app (Vite, Next, React, Django, Flask, Spring Boot, Laravel, a static site …).
+# With no script, LiveNiro tours the home page and the pages it links to. This one scripts a
+# sign-in with selectors, which keep working when the layout changes.
+name: LiveNiro tour
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [".liveniro/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Kairo-2081/LiveNiro@v0
+        with:
+          scenes: |
+            ## Home
+            wait 2
+            scroll 900
+            ## Sign in
+            open /login
+            fill #email demo@example.com
+            fill #password demo-password    # a throwaway demo account: workflow files are public
+            click text=Sign in
+            ## Dashboard
+            wait 2
