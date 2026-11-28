@@ -3,7 +3,7 @@ description: Build any game, app, website or console program, tour every screen,
 author: Kairo-2081
 branding:
   icon: play-circle
-  color: purple
+  color: gray-dark
 
 inputs:
   path:
