@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Python desktop apps and games: pygame, tkinter / turtle (and customtkinter, ttkbootstrap),
-# PyQt / PySide, pyglet, arcade, kivy, Dear PyGui.
+# PyQt / PySide, pyglet, arcade, kivy, Dear PyGui, matplotlib windows.
+# Scripts with no GUI are console programs and run in a terminal window.
 
 PY_ENTRY=""
 PY_VENV="$LN_TMP/venv"
@@ -19,6 +20,13 @@ py_entry() {
   for f in $(find_files . 2 '*.py' | sort); do
     if grep -qE "$PY_STARTS" "$f"; then echo "${f#./}"; return; fi
   done
+  # Console programs: a main guard, then any script that asks for input.
+  for f in $(find_files . 2 '*.py' | sort); do
+    if grep -q '__main__' "$f"; then echo "${f#./}"; return; fi
+  done
+  for f in $(find_files . 2 '*.py' | sort); do
+    if grep -qE '^\s*[^#]*\binput\(' "$f"; then echo "${f#./}"; return; fi
+  done
 }
 
 # py_uses <regex> : true if the project's code or dependency files mention it.
@@ -29,13 +37,20 @@ py_uses() {
 stack_setup() {
   apt_install python3 python3-venv python3-pip
   # tkinter ships with Python but needs Tk from the system.
-  if py_uses '(import|from)\s+(tkinter|Tkinter|turtle)|customtkinter|ttkbootstrap'; then apt_install python3-tk; fi
+  if py_uses '(import|from)\s+(tkinter|Tkinter|turtle)|customtkinter|ttkbootstrap|plt\.show\('; then apt_install python3-tk; fi
   # Qt's xcb platform plugin needs these on a minimal system.
   if py_uses 'PyQt5|PyQt6|PySide2|PySide6'; then
     apt_install libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-image0 \
       libxcb-render-util0 libxcb-xinerama0 libxcb-randr0 libxcb-shape0 libegl1 libdbus-1-3 libfontconfig1
   fi
   if py_uses 'pyglet|arcade|kivy|dearpygui'; then apt_install libgl1 libglu1-mesa libgl1-mesa-dri; fi
+  # matplotlib windows need Tk.
+  if py_uses 'plt\.show\(|pyplot\.show\('; then apt_install python3-tk; export MPLBACKEND=TkAgg; fi
+  # No GUI library and no plot windows: a console program, recorded in a terminal window.
+  if ! py_uses "(import|from)\s+($PY_GUI_IMPORTS)|plt\.show\(|pyplot\.show\("; then
+    # shellcheck disable=SC2034  # read by liveniro.sh
+    STACK_TERMINAL=1
+  fi
 
   # Prefer the distro's Python: runner images put a very new Python first on PATH,
   # and GUI libraries often have no prebuilt wheel for it yet.
