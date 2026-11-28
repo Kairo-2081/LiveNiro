@@ -10,7 +10,7 @@ inputs:
     description: Folder of the project to run, relative to the repo root.
     default: "."
   stack:
-    description: "auto, igraphics, javafx, java, python, pygame, cpp or custom."
+    description: "auto, igraphics, javafx, java, python, pygame, cpp, rust, go, dotnet, electron, godot, web or custom."
     default: auto
   setup:
     description: Extra shell commands to run before the build (install packages, fetch assets).
@@ -49,6 +49,15 @@ inputs:
   scene-gif-width:
     description: Width in pixels of each scene's GIF in a tour.
     default: "560"
+  terminal:
+    description: "Run the program inside a terminal window: auto (when it has no GUI), true or false."
+    default: auto
+  web-pages:
+    description: For web apps with no script, how many pages the automatic tour visits (home included).
+    default: "6"
+  web-path:
+    description: For web apps, the path to open first, e.g. /dashboard.
+    default: "/"
   screen:
     description: Virtual screen size, WIDTHxHEIGHT.
     default: "1600x900"
@@ -77,7 +86,7 @@ inputs:
     description: Also upload the outputs as a workflow artifact.
     default: "true"
   cache:
-    description: Keep Gradle, Maven and pip downloads between runs (faster, and gentler on package servers).
+    description: Keep Gradle, Maven, pip, npm, Cargo, Go, NuGet and Godot downloads between runs (faster, and gentler on package servers).
     default: "true"
 
 outputs:
@@ -115,7 +124,13 @@ runs:
           ~/.gradle/wrapper
           ~/.m2/repository
           ~/.cache/pip
-        key: liveniro-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', '**/pom.xml', '**/requirements.txt', '**/pyproject.toml') }}
+          ~/.npm
+          ~/.cargo/registry
+          ~/.cargo/git
+          ~/go/pkg/mod
+          ~/.nuget/packages
+          ~/.cache/liveniro
+        key: liveniro-deps-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', '**/pom.xml', '**/requirements.txt', '**/pyproject.toml', '**/package-lock.json', '**/Cargo.toml', '**/go.mod', '**/*.csproj', '**/project.godot') }}
         restore-keys: |
           liveniro-deps-${{ runner.os }}-
 
@@ -135,6 +150,9 @@ runs:
         LN_ACTIONS: ${{ inputs.actions }}
         LN_SCENES: ${{ inputs.scenes }}
         LN_SCENE_GIF_WIDTH: ${{ inputs.scene-gif-width }}
+        LN_TERMINAL: ${{ inputs.terminal }}
+        LN_WEB_PAGES: ${{ inputs.web-pages }}
+        LN_WEB_PATH: ${{ inputs.web-path }}
         LN_SCREEN: ${{ inputs.screen }}
         LN_FPS: ${{ inputs.fps }}
         LN_GIF_WIDTH: ${{ inputs.gif-width }}
