@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./.github/assets/readme/liveniro-logo.svg" alt="LiveNiro" width="88" />
+<img src="./.github/assets/readme/liveniro-logo.png" alt="LiveNiro" width="96" />
 
 # LiveNiro
 
