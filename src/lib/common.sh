@@ -35,7 +35,19 @@ apt_install() {
   done
   [ ${#want[@]} -eq 0 ] && return 0
   info "Installing: ${want[*]}"
-  sudo_if_needed env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o Acquire::Retries=3 "${want[@]}" >/dev/null
+  local log="${LN_TMP:-/tmp}/apt.log"
+  # Transient failures (a mirror hiccup, stale package lists, another apt holding the lock) are
+  # common on CI: refresh the lists and try once more before giving up, and show apt's own error.
+  if ! sudo_if_needed env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o Acquire::Retries=3 \
+      -o DPkg::Lock::Timeout=120 "${want[@]}" >"$log" 2>&1; then
+    warn "apt-get install failed; refreshing package lists and retrying once."
+    sudo_if_needed apt-get update -qq -o Acquire::Retries=3 >/dev/null 2>&1 || true
+    if ! sudo_if_needed env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o Acquire::Retries=3 \
+        -o DPkg::Lock::Timeout=120 "${want[@]}" >"$log" 2>&1; then
+      tail -n 20 "$log" >&2
+      die "Could not install: ${want[*]}"
+    fi
+  fi
 }
 
 stop_app() {
