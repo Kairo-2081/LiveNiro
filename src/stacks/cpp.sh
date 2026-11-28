@@ -39,7 +39,12 @@ cpp_detect_libs() {
   if cpp_scan 'find_package\(\s*Qt6|Qt6::|QT\s*\+?=|<Q[A-Z][A-Za-z]+>|QApplication'; then
     if cpp_scan 'find_package\(\s*Qt5|Qt5::'; then CPP_LIBS+=(qt5); else CPP_LIBS+=(qt6); fi
   fi
-  if cpp_scan 'GL/gl\.h|<GL/|find_package\(\s*OpenGL'; then CPP_LDFLAGS+=(-lGL); fi
+  if cpp_scan 'opencv2/|find_package\(\s*OpenCV'; then
+    CPP_LIBS+=(opencv); CPP_LDFLAGS+=(-I/usr/include/opencv4 -lopencv_core -lopencv_imgproc -lopencv_highgui -lopencv_imgcodecs -lopencv_videoio)
+  fi
+  if cpp_scan 'gtk/gtk\.h|find_package\(\s*GTK|gtk\+-3\.0'; then CPP_LIBS+=(gtk); fi
+  if cpp_scan '<wx/|find_package\(\s*wxWidgets'; then CPP_LIBS+=(wx); fi
+  if cpp_scan 'GL/gl\.h|<GL/|find_package\(\s*OpenGL'; then CPP_LIBS+=(opengl); CPP_LDFLAGS+=(-lGL); fi
   CPP_LDFLAGS+=(-lm -lpthread)
   info "Libraries: ${CPP_LIBS[*]:-none detected}"
 }
@@ -115,6 +120,22 @@ stack_setup() {
   cpp_has qt6        && apt_install qt6-base-dev qmake6 "libxcb-cursor0" libxkbcommon-x11-0
   cpp_has qt5        && apt_install qtbase5-dev qt5-qmake libxkbcommon-x11-0
   cpp_has raylib     && cpp_install_raylib
+  cpp_has opencv     && apt_install libopencv-dev
+  if cpp_has gtk; then
+    apt_install libgtk-3-dev
+    # shellcheck disable=SC2207  # pkg-config prints space-separated flags
+    CPP_LDFLAGS+=($(pkg-config --cflags --libs gtk+-3.0))
+  fi
+  if cpp_has wx; then
+    apt_install "libwxgtk3.2-dev|libwxgtk3.0-gtk3-dev"
+    # shellcheck disable=SC2207
+    CPP_LDFLAGS+=($(wx-config --cxxflags --libs 2>/dev/null))
+  fi
+  # No GUI library at all: a console program, recorded in a terminal window.
+  if [ ${#CPP_LIBS[@]} -eq 0 ]; then
+    # shellcheck disable=SC2034  # read by liveniro.sh
+    STACK_TERMINAL=1
+  fi
   return 0
 }
 

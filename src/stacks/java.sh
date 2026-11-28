@@ -1,5 +1,6 @@
 # shellcheck shell=bash
 # Java desktop apps with Swing or AWT: a Gradle 'application', a Maven project, or plain .java files.
+# Java programs with no GUI are console programs and run in a terminal window.
 
 JAVA_TOOL=""
 JAVA_MAIN=""
@@ -39,6 +40,10 @@ stack_setup() {
     JAVA_TOOL=plain
   fi
   info "Java build: $JAVA_TOOL"
+  if ! find_files . 8 '*.java' | xargs -r grep -qlE 'javax\.swing|java\.awt|javafx' 2>/dev/null; then
+    # shellcheck disable=SC2034  # read by liveniro.sh
+    STACK_TERMINAL=1
+  fi
 }
 
 stack_build() {

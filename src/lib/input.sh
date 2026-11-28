@@ -17,8 +17,9 @@
 # run_action <line> <line number>
 run_action() {
   local line="$1" n="$2" cmd a b c
-  line="${line%%#*}"
-  line="$(echo "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+  # Comments are "# text" at the start of a line or " # text" after a command; a '#' with no space
+  # after it is content (type C#, a CSS selector) and is kept.
+  line="$(sed -E 's/^[[:space:]]*#([[:space:]].*)?$//; s/[[:space:]]#[[:space:]].*$//; s/^[[:space:]]+//; s/[[:space:]]+$//' <<<"$line")"
   [ -z "$line" ] && return 0
   read -r cmd a b c <<<"$line"
   case "$cmd" in
@@ -68,7 +69,7 @@ play_scenes() {
     if [ "$fresh" -eq 1 ]; then
       if [[ "$line" =~ ^[[:space:]]*(restart|sh)([[:space:]]|$) ]]; then
         start="$(_now)"
-      elif [[ ! "$line" =~ ^[[:space:]]*(#|$) ]]; then
+      elif [[ ! "$line" =~ ^[[:space:]]*(#[[:space:]]|#$|$) ]]; then
         fresh=0
       fi
     fi

@@ -1,6 +1,10 @@
 # shellcheck shell=bash
 # Virtual screen (Xvfb) and window discovery.
 
+# xwininfo in a UTF-8 locale: in the default C locale it cannot print titles with characters
+# such as "·" or "é", and those windows then never match.
+xwi() { LC_ALL=C.UTF-8 xwininfo "$@"; }
+
 start_display() {
   local screen="$1" n
   for n in 99 98 97 96 95; do
@@ -32,7 +36,7 @@ stop_display() {
 # window_box <id> : prints "x y w h", clipped to the screen, with even width/height (needed by H.264).
 window_box() {
   local info x y w h
-  info="$(xwininfo -id "$1" 2>/dev/null)" || return 1
+  info="$(xwi -id "$1" 2>/dev/null)" || return 1
   x="$(awk '/Absolute upper-left X/ {print $NF}' <<<"$info")"
   y="$(awk '/Absolute upper-left Y/ {print $NF}' <<<"$info")"
   w="$(awk '/^ *Width:/ {print $NF}' <<<"$info")"
@@ -49,10 +53,10 @@ window_box() {
 # (SDL, for one) when no window manager is running.
 list_windows() {
   local id name
-  xwininfo -root -children 2>/dev/null \
+  xwi -root -children 2>/dev/null \
     | grep -oE '^\s+0x[0-9a-f]+ ("[^"]*"|\(has no name\))' \
     | while read -r id name; do
-        if xwininfo -id "$id" 2>/dev/null | grep -q 'Map State: IsViewable'; then
+        if xwi -id "$id" 2>/dev/null | grep -q 'Map State: IsViewable'; then
           name="${name#\"}"; name="${name%\"}"
           printf '%s\t%s\n' "$id" "$name"
         fi
@@ -86,5 +90,5 @@ wait_for_window() {
 }
 
 window_name() {
-  xwininfo -id "$1" 2>/dev/null | sed -nE 's/^xwininfo: Window id: [^ ]+ "(.*)"$/\1/p'
+  xwi -id "$1" 2>/dev/null | sed -nE 's/^xwininfo: Window id: [^ ]+ "(.*)"$/\1/p'
 }

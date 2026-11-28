@@ -1,0 +1,33 @@
+# A console program (C, C++, Python, Java, Rust, Go, .NET) with no GUI: LiveNiro runs it in a
+# terminal window and types the answers to its prompts.
+name: LiveNiro demo
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: [".liveniro/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Kairo-2081/LiveNiro@v0
+        with:
+          duration: "14"
+          actions: |
+            wait 1
+            type 1                   # "Add a student"
+            key Return
+            type Raian
+            key Return
+            type 3.85
+            key Return
+            wait 1
+            type 2                   # "List students"
+            key Return
+            wait 2

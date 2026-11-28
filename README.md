@@ -4,17 +4,18 @@
 
 # LiveNiro
 
-**Your desktop project, running in its README.**
+**Your project, running in its README.**
 
-A GitHub Action that builds your game or desktop app, runs it on a virtual
-screen, plays it with a short input script, and puts a GIF of the real thing at
-the top of your README. On every push. No server, no hosting bill.
+A GitHub Action that builds your game, desktop app, web app or console program,
+runs it on a virtual screen, plays it with a short input script (or tours it on
+its own), and puts a GIF of the real thing at the top of your README. On every
+push. No server, no hosting bill.
 
 [![Self-test](https://github.com/Kairo-2081/LiveNiro/actions/workflows/self-test.yml/badge.svg)](https://github.com/Kairo-2081/LiveNiro/actions/workflows/self-test.yml)
 [![Version](https://img.shields.io/github/v/tag/Kairo-2081/LiveNiro?sort=semver&label=version&color=7c3aed)](https://github.com/Kairo-2081/LiveNiro/tags)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 ![Runs on](https://img.shields.io/badge/runs%20on-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white)
-![Stacks](https://img.shields.io/badge/zero--config-C%2FC%2B%2B%20%7C%20Java%20%7C%20Python%20%7C%20iGraphics-db2777)
+![Stacks](https://img.shields.io/badge/zero--config-C%2FC%2B%2B%20%7C%20Java%20%7C%20Python%20%7C%20Rust%20%7C%20Go%20%7C%20.NET%20%7C%20Web%20%7C%20Godot-db2777)
 ![Written in](https://img.shields.io/badge/written%20in-Bash-4eaa25?logo=gnubash&logoColor=white)
 
 [Quick start](#quick-start) ·
@@ -32,7 +33,7 @@ the top of your README. On every push. No server, no hosting bill.
 
 [At a glance](#at-a-glance) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
-[Input scripts](#input-scripts) · [Tours](#tours-every-screen-every-level) · [Options](#options) · [Recipes](#recipes) ·
+[Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Options](#options) · [Recipes](#recipes) ·
 [Engineering](#engineering) · [Status](#project-status-and-roadmap)
 
 </div>
@@ -51,8 +52,10 @@ every time you push, so the demo never goes stale.
 | | |
 | --- | --- |
 | **One file to add** | A short workflow file. No Dockerfile, no config file, no account anywhere. |
-| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT or Qt), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade) and iGraphics are detected and built automatically. |
-| **Anything else** | Any app that opens a window on Linux, with your own `setup`, `build` and `run` commands: Rust, Go, Zig, Electron, Godot exports. |
+| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, matplotlib), Rust, Go, .NET, Electron, Godot and iGraphics are detected, built and started automatically. |
+| **Web apps** | Node (Vite, Next, React, Vue, Svelte, Angular, Astro, Express), Django, Flask, FastAPI, Streamlit, Gradio, Spring Boot, Laravel, PHP, Go/Rust/ASP.NET servers and static sites: the server is started, its port found, and the site recorded in Chrome, with an automatic tour of its pages if you write no script. |
+| **Console programs** | A C, C++, Python, Java, Rust, Go or .NET program with no GUI runs in a styled terminal window, and the script types its input: menus, quizzes and text games record too. |
+| **Anything else** | Any app that opens a window on Linux, with your own `setup`, `build` and `run` commands, and a clear report of what LiveNiro found when it can't tell. |
 | **It plays, not just opens** | An input script clicks, types, holds keys and switches to dialogs while it records. |
 | **Whole-app tours** | Split one run into named scenes (menu, every page, every level): a GIF per scene in a README gallery, plus a full MP4 with chapters. |
 | **Outputs** | A palette-optimised GIF for the README, a sharp MP4, and a poster PNG, all in `.liveniro/`. |
@@ -132,6 +135,23 @@ build system, installs the libraries and starts the app by itself.
 <td width="33%" align="center"><img src="./docs/media/stacks/tkinter-app.gif" alt="tkinter reading list recorded by LiveNiro, a book being added" width="100%"><br><b>Python · tkinter</b><br><sub>adds a book to the list</sub></td>
 </tr>
 </table>
+
+#### Web apps and console programs
+
+<table>
+<tr>
+<td width="33%" align="center"><img src="./docs/media/stacks/web-static.gif" alt="A static website toured automatically by LiveNiro: the pointer clicks through its pages" width="100%"><br><b>Static site · auto-tour</b><br><sub>no script: it follows the site's links</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/web-flask.gif" alt="A Flask app recorded by LiveNiro: a task is typed into a form and added" width="100%"><br><b>Python · Flask</b><br><sub><code>fill #task …</code>, <code>click #add</code></sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/web-vite.gif" alt="A Vite app recorded by LiveNiro: a button is clicked three times" width="100%"><br><b>JavaScript · Vite</b><br><sub>npm install, dev server, port found</sub></td>
+</tr>
+<tr>
+<td width="33%" align="center"><img src="./docs/media/stacks/term-c.gif" alt="A console C banking program recorded by LiveNiro: deposits and withdrawals typed into the menu" width="100%"><br><b>C · console</b><br><sub>a menu program, answers typed</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/term-python.gif" alt="A console Python quiz recorded by LiveNiro: answers typed in a terminal" width="100%"><br><b>Python · console</b><br><sub>a quiz, answered in the terminal</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/rust-macroquad.gif" alt="A Rust macroquad game recorded by LiveNiro" width="100%"><br><b>Rust · macroquad</b><br><sub><code>cargo build --release</code>, binary found</sub></td>
+</tr>
+</table>
+
+Also covered by the self-test: Go (Ebitengine), .NET (console), Electron and Godot 4.
 
 ## Found by LiveNiro
 
@@ -234,6 +254,13 @@ afterwards, so Gradle daemons and child processes never outlive the run.
 | **java**<br/><sub>Swing / AWT</sub> | `.java` files that use `javax.swing` or `java.awt` | A Gradle `application`, `mvn compile`, or plain `javac` when there's no build tool | `./gradlew run`, `mvn exec:java`, or `java` on the class with `main()` (a Swing file and a class called `Main` win) |
 | **pygame** / **python**<br/><sub>pygame, tkinter, turtle, PyQt, PySide, pyglet, arcade, kivy, Dear PyGui</sub> | The library in `requirements.txt` / `pyproject.toml`, or an `import` of it | A fresh virtualenv on the distro Python; `requirements.txt` if there is one, plus anything the code imports that's missing; Tk and Qt system libraries when needed | `main.py`, `game.py`, `app.py` … or the script that opens a window or starts an event loop |
 | **cpp**<br/><sub>C / C++</sub> | `CMakeLists.txt`, a `.pro` file, a Makefile next to C/C++ sources, or sources that include SFML, SDL2, raylib, GLFW, GLUT or Qt | CMake, qmake or `make`; with no build system, `g++`/`gcc` on the sources with the detected libraries linked. Libraries come from Ubuntu, except raylib, and SFML when the code needs the other major version (2 vs 3); those are built from source | The `add_executable()` target, or the newest executable the build produced; `make run` as a last resort |
+| **rust** | `Cargo.toml` | `cargo build --release`; the X11/GL/ALSA libraries a GUI crate needs (bevy, egui/eframe, iced, macroquad, ggez, winit, slint, sdl2 …) | The first binary target. wgpu apps use its OpenGL backend. No GUI crate → terminal |
+| **go** | `go.mod` | `go mod tidy` if there's no `go.sum`, then `go build` of the module root or the first `cmd/…`; cgo headers for Ebitengine, Fyne, raylib-go, Gio, GLFW, go-sdl2 | The built binary. No GUI module → terminal |
+| **dotnet** | a `.csproj` / `.fsproj` | `dotnet build -c Release`, installing the SDK the project targets if the runner lacks it | `dotnet run`. Avalonia, MonoGame, Raylib-cs, Silk.NET, OpenTK, Eto → window; otherwise terminal. WinForms/WPF stop with a clear "Windows only" error |
+| **electron** | `electron` in `package.json` | npm / pnpm / yarn install, then the `build` script if there is one | `npx electron .` without the sandbox or GPU |
+| **godot** | `project.godot` | Downloads the engine version the project names (3.x or 4.x, cached) and imports assets | The project straight from source, on the OpenGL Compatibility renderer |
+| **web** | `package.json`, `manage.py`, a Flask/FastAPI/Streamlit/Gradio app, Spring Boot, `artisan`, `index.php`, a Go/Rust/ASP.NET server, or an `index.html` | Dependencies for its ecosystem (npm/pnpm/yarn, a virtualenv, Maven/Gradle, Composer …) | The dev server, found on whatever port it opens, recorded in Chrome. See [Web apps](#web-apps) |
+| *any* | a C/C++, Java or Python program with a `main` and no GUI | As its language above | In a terminal window. See [Console programs](#console-programs) |
 | **custom** | `stack: custom` | Your `setup` and `build` | Your `run` |
 
 Old iGraphics templates that include `<windows.h>` unconditionally can't build
@@ -286,6 +313,76 @@ The pointer only appears in the recording when the script uses the mouse.
 **Finding coordinates:** run the app at its normal size, take a screenshot,
 and read the pixel position of the button relative to the window's top-left
 corner. Any image viewer that shows the cursor position will do.
+
+## Web apps
+
+Web projects need no `run:` either. LiveNiro installs the dependencies, starts
+the dev server, finds the port it actually opened (`5173`, `3000`, `8000` … or
+any other), and records the site in a full-screen Chrome window with no browser
+UI: just the page, and a visible pointer that glides to whatever is clicked.
+
+**With no script, it tours the site on its own:** the home page, then up to five
+pages it links to, clicking each link the way a visitor would and scrolling
+through every page. Each page becomes a scene in a README gallery.
+
+Scripts can use **selectors** instead of pixel positions, so they survive layout
+changes:
+
+```yaml
+      - uses: Kairo-2081/LiveNiro@v0
+        with:
+          scenes: |
+            ## Sign in
+            open /login
+            fill #email demo@example.com
+            fill #password demo-password
+            click text=Sign in
+            ## Dashboard
+            wait 2
+            scroll 800
+            ## New project
+            click text=New project
+            fill "input[name=title]" Thesis tracker
+            key Return
+```
+
+| Command | Does |
+| --- | --- |
+| `open <path>` | Go to a page of the app |
+| `click <selector>` | Glide to an element and click it: `#id`, `.class`, `text=Sign in`, `role=button[name="Save"]` … (or `click <x> <y>`) |
+| `fill <selector> <text>` | Click a field and type into it (quote selectors with spaces) |
+| `hover <selector>` | Move the pointer onto an element |
+| `scroll <px> [seconds]` | Scroll smoothly (negative scrolls up) |
+| `type`, `key`, `hold`, `wait`, `sh` | As in desktop scripts; `restart` reloads the first page |
+
+Inputs: `web-path` (the page to open first, default `/`) and `web-pages` (how
+many pages the automatic tour visits, default 6).
+
+> [!NOTE]
+> Apps that need a database server, Redis or other services from a
+> `docker-compose.yml` aren't started automatically. Add them with `setup:`, or
+> use SQLite for the demo (Django and Laravel run their migrations against it).
+
+## Console programs
+
+A program with no GUI (a menu-driven C assignment, a Python quiz, a Java bank
+system) runs in a styled terminal window, and the script types its input:
+
+```yaml
+      - uses: Kairo-2081/LiveNiro@v0
+        with:
+          actions: |
+            wait 1
+            type 2                   # menu option: deposit
+            key Return
+            type 500
+            key Return
+            wait 1.5
+```
+
+LiveNiro decides by looking for GUI libraries: none means terminal. Set
+`terminal: true` or `terminal: false` to override it. The window stays open
+after the program exits, so its last output is in the recording.
 
 ## Tours: every screen, every level
 
@@ -379,6 +476,9 @@ variable; `restart` re-runs your `run:` command, so either works.
 | `actions` | | [Input script](#input-scripts) |
 | `scenes` | | A [tour](#tours-every-screen-every-level); replaces `actions` and `duration` |
 | `scene-gif-width` | `560` | Width of each scene's GIF in a tour |
+| `terminal` | `auto` | Run the program in a terminal window: `auto` (when it has no GUI), `true` or `false` |
+| `web-path` | `/` | Web apps: the page to open first |
+| `web-pages` | `6` | Web apps with no script: how many pages the automatic tour visits |
 | `screen` | `1600x900` | Virtual screen size |
 | `fps` | `15` | Recording frame rate (the GIF is capped at 12) |
 | `gif-width` | `800` | GIF width in pixels |
@@ -388,7 +488,7 @@ variable; `restart` re-runs your `run:` command, so either works.
 | `commit` | `true` | Commit the demo back (push events only) |
 | `commit-message` | `docs: update LiveNiro demo [skip ci]` | Message for that commit |
 | `upload-artifact` | `true` | Also attach the files to the workflow run |
-| `cache` | `true` | Keep Gradle, Maven and pip downloads between runs |
+| `cache` | `true` | Keep Gradle, Maven, pip, npm, Cargo, Go, NuGet and Godot downloads between runs |
 
 **Outputs:** `stack`, `gif`, `mp4`, `poster` (paths relative to the repo root); for tours also `scenes`, the number of scenes, with `gif` and `poster` pointing at the first scene and `mp4` at the full tour.
 
@@ -408,6 +508,23 @@ clip short (10–15 s) and end on the most interesting moment: the GIF loops.
 See [`examples/javafx-app.yml`](./examples/javafx-app.yml): click the button that
 opens the dialog, `focus` the dialog by title, click each field and `type`.
 Use a throwaway demo account, never real credentials: the workflow file is public.
+
+</details>
+
+<details>
+<summary><b>A web app with a sign-in</b> (Vite, Next, Django, Flask, Spring Boot …)</summary>
+
+See [`examples/web-app.yml`](./examples/web-app.yml): `open` the login page, `fill`
+the fields by selector, `click text=Sign in`. With no script at all, LiveNiro
+tours the site's pages on its own.
+
+</details>
+
+<details>
+<summary><b>A console program</b> (menus, quizzes, text games)</summary>
+
+See [`examples/console-program.yml`](./examples/console-program.yml): `type` each
+answer and press `key Return`, with a `wait` wherever the program prints a lot.
 
 </details>
 
@@ -465,6 +582,10 @@ to preview a change's demo before merging.
 | **Distro Python** for pygame | Runner images put a very new Python first, and pygame often has no wheel for it yet | Your project runs on the distro Python, not the newest one |
 | **Tours are one run, cut afterwards** | The app keeps its state from scene to scene, like a real user's session, and launches only once unless you `restart` | A scene can't be re-recorded alone; a broken step means re-running the tour |
 | **The full tour is the scene clips joined**, not the raw recording | Restarts and pauses between scenes are cut out, and chapters line up exactly with scenes | Anything between two scenes never appears in the video |
+| **Web apps in Chrome's app mode, driven by Playwright** | App mode shows only the page (no tabs or address bar); Playwright clicks by selector, which survives layout changes, and uses the Chrome already on the runner, so nothing extra is downloaded | A page-drawn pointer stands in for the real one, which Playwright doesn't move |
+| **Find the server's port instead of assuming it** | Frameworks disagree (5173, 3000, 8000, 8080 …) and projects override them; any port the server opens and answers on is found | A server that answers on several ports is recorded on the first one |
+| **No GUI library means terminal** | Most first-year assignments are console programs; recording them in a terminal shows them working | A GUI from a library LiveNiro doesn't know is treated as console: set `terminal: false` |
+| **Godot runs from source on the Compatibility renderer** | No export templates needed, and Mesa's software OpenGL can draw it | Forward+ visuals (Vulkan-only effects) look simpler in the recording |
 | **Retry only network-looking failures** | 429s and timeouts from package servers are transient; compile errors are not | A real outage still fails, after about 80 s of retries |
 
 ### Project layout
@@ -477,6 +598,7 @@ src/
     common.sh           logging, Action outputs, apt installs, retry_network
     detect.sh           zero-config stack detection
     java.sh             Java version detection and setup (JavaFX and Swing)
+    terminal.sh         console programs in a styled terminal window
     display.sh          Xvfb, window discovery, window geometry
     input.sh            the input-script player and tour scenes
     record.sh           ffmpeg recording; GIF / MP4 / poster and tour encoding
@@ -487,7 +609,11 @@ src/
     java.sh             Swing / AWT
     python.sh           pygame, tkinter, Qt, pyglet, arcade … (pygame.sh is an alias)
     cpp.sh              CMake, qmake, Make or plain C/C++ sources
+    rust.sh, go.sh, dotnet.sh, electron.sh, godot.sh
+    web.sh              web apps: install, start the server, find its port
     custom.sh
+  web/
+    drive.mjs           the browser driver: selector scripts, auto-tour, pointer
 test/fixtures/          small projects the self-test records
 examples/               copy-paste workflows
 ```
@@ -503,7 +629,7 @@ fresh runner:
 | pygame | [`test/fixtures/pygame-bouncer`](./test/fixtures/pygame-bouncer) | Steer the paddle left and right |
 | iGraphics | [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) | A full tour: menu, leaderboard, help and all three levels, using `restart` and `sh` |
 | JavaFX | [BookVerse](https://github.com/Kairo-2081/LibraryManager) | Welcome → login dialog → dashboard |
-| C/C++, Java, Python | Six fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter | Steer, click and type; the job also checks LiveNiro detected the right stack |
+| Every stack | 16 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack, and tours check their scene count |
 
 The log ends with the windows that were open when recording stopped, so a
 scripted flow that went wrong (a dialog still open, an error alert) is visible
@@ -527,7 +653,11 @@ Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 ## Limits
 
 - **Linux only.** The project has to build and run on Ubuntu. Windows-only code
-  gets a clear error, not a silent failure.
+  (WinForms, WPF, `<windows.h>`-only iGraphics) gets a clear error, not a silent failure.
+- **Not every project can be identified.** When nothing matches, LiveNiro lists
+  the files it found and asks for a `run:` command; it never guesses silently.
+- **Web apps that need other services** (a database server, Redis, a second API
+  from `docker-compose.yml`) need those started with `setup:`.
 - **Software rendering.** No GPU on runners, so heavy 3D scenes record slowly.
 - **Some libraries are built from source**, adding about a minute: raylib always (Ubuntu doesn't package it), and SFML when your code targets a different major version than Ubuntu ships (current runners have SFML 3; most existing projects use SFML 2).
 - **No sound** in the recording.
@@ -538,8 +668,8 @@ Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 
 ## Project status and roadmap
 
-LiveNiro is at **v0.3.0** and records the showcase projects above on every push. Pin
-`@v0` to get fixes automatically, or a full tag such as `@v0.3.0` to stay on
+LiveNiro is at **v0.4.0** and records the showcase projects above on every push. Pin
+`@v0` to get fixes automatically, or a full tag such as `@v0.4.0` to stay on
 one version.
 
 - [x] **v0.1** · iGraphics, JavaFX, pygame and custom stacks; input scripts; README block; self-test on real projects
@@ -547,7 +677,9 @@ one version.
 - [x] **v0.1.2** · dependency cache; retry on rate limits and timeouts
 - [x] **v0.2.0** · tours: named scenes, a GIF per scene, a gallery in the README, a full MP4 with chapters; `restart` and `sh`
 - [x] **v0.3.0** · zero-config C/C++ (CMake, Make, qmake, plain sources; SFML, SDL2, raylib, GLFW, GLUT, Qt), Java Swing/AWT, and Python GUIs beyond pygame
-- [ ] **v0.4** · "▶ Run live" badge backed by a self-hostable noVNC launcher
+- [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
+- [ ] **v0.5** · services from `docker-compose.yml` for web apps that need a database
+- [ ] **v0.6** · "▶ Run live" badge backed by a self-hostable noVNC launcher
 
 ### Contributing a stack
 
