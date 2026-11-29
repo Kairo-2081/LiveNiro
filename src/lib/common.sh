@@ -27,12 +27,24 @@ sudo_if_needed() {
 # apt_install pkg... : installs whichever of the packages exist (names differ across Ubuntu releases,
 # so "a|b" means: try a, fall back to b).
 apt_install() {
-  local want=() p alt
+  local want=() missing=() p alt found
+  # Fresh containers (the Run live image, slim Docker images) ship with no package lists, and then
+  # apt-cache only knows what is already installed: fetch the lists first, once per run.
+  if [ -z "${LN_APT_LISTS_OK:-}" ]; then
+    if ! compgen -G "/var/lib/apt/lists/*_Packages" >/dev/null; then
+      info "Fetching the package lists"
+      sudo_if_needed apt-get update -qq -o Acquire::Retries=3 >/dev/null 2>&1 || warn "apt-get update failed"
+    fi
+    export LN_APT_LISTS_OK=1
+  fi
   for p in "$@"; do
+    found=""
     for alt in ${p//|/ }; do
-      if apt-cache show "$alt" >/dev/null 2>&1; then want+=("$alt"); break; fi
+      if apt-cache show "$alt" >/dev/null 2>&1; then want+=("$alt"); found=1; break; fi
     done
+    [ -n "$found" ] || missing+=("$p")
   done
+  [ ${#missing[@]} -eq 0 ] || warn "Not available on this system, skipped: ${missing[*]}"
   [ ${#want[@]} -eq 0 ] && return 0
   info "Installing: ${want[*]}"
   local log="${LN_TMP:-/tmp}/apt.log"
