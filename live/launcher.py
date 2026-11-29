@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """LiveNiro "Run live" launcher: one container per visitor, streaming the app with noVNC.
 
+Everything goes through this launcher's one port: the pages, the noVNC files and the stream itself
+(a WebSocket, proxied to the visitor's container). Session containers only listen on 127.0.0.1, so
+the launcher can sit behind a tunnel or a reverse proxy (Tailscale Funnel, Cloudflare Tunnel, Caddy)
+on a home PC or a server alike.
+
 Only repos on the allowlist can be started, a fixed number of sessions run at once, each container
 is capped in CPU, memory and processes, and every session is stopped after a time limit.
 Standard library only. Configure with environment variables:
@@ -8,22 +13,23 @@ Standard library only. Configure with environment variables:
   LIVE_ALLOW         required. Comma-separated owner/repo or owner/* entries, e.g. Kairo-2081/*
   LIVE_IMAGE         session image (default ghcr.io/kairo-2081/liveniro-live:latest)
   LIVE_PORT          port of this launcher (default 8080)
-  LIVE_PUBLIC_HOST   host name visitors use to reach the session ports (default: the request's host)
-  LIVE_PORTS         range of host ports for sessions (default 6100-6119)
+  LIVE_PORTS         local ports for sessions, never exposed (default 6100-6119)
   LIVE_MAX_SESSIONS  sessions at once (default 3)
   LIVE_TIMEOUT       seconds a visitor gets once the app is up (default 600)
   LIVE_BUILD_TIMEOUT seconds a session may spend cloning and building (default 900)
   LIVE_CPUS          CPUs per session (default 2)
   LIVE_MEMORY        memory per session (default 4g)
-  LIVE_SESSION_URL   where visitors are sent once the app is up; {host}, {port} and {password}
-                     are filled in (default http://{host}:{port}/vnc.html?...). Point it at your
-                     reverse proxy to serve sessions over HTTPS.
+  LIVE_SESSION_URL   where visitors are sent once the app is up; {sid}, {host}, {port} and
+                     {password} are filled in. The default serves it through this launcher.
+  LIVE_SESSION_BIND  address session ports listen on (default 127.0.0.1; 0.0.0.0 exposes them)
 """
 import html
+import http.client
 import json
 import os
 import re
 import secrets
+import socket
 import subprocess
 import sys
 import threading
@@ -36,6 +42,7 @@ ALLOW = [a.strip().lower() for a in os.environ.get("LIVE_ALLOW", "").split(",") 
 IMAGE = os.environ.get("LIVE_IMAGE", "ghcr.io/kairo-2081/liveniro-live:latest")
 PORT = int(os.environ.get("LIVE_PORT", "8080"))
 PUBLIC_HOST = os.environ.get("LIVE_PUBLIC_HOST", "")
+SESSION_BIND = os.environ.get("LIVE_SESSION_BIND", "127.0.0.1")
 LO, HI = (int(x) for x in os.environ.get("LIVE_PORTS", "6100-6119").split("-"))
 MAX_SESSIONS = int(os.environ.get("LIVE_MAX_SESSIONS", "3"))
 TIMEOUT = int(os.environ.get("LIVE_TIMEOUT", "600"))
@@ -45,7 +52,7 @@ MEMORY = os.environ.get("LIVE_MEMORY", "4g")
 DOCKER = os.environ.get("LIVE_DOCKER", "docker")
 SESSION_URL = os.environ.get(
     "LIVE_SESSION_URL",
-    "http://{host}:{port}/vnc.html?autoconnect=1&resize=scale&reconnect=1&password={password}")
+    "/s/{sid}/vnc.html?autoconnect=1&resize=scale&reconnect=1&path=s/{sid}/websockify&password={password}")
 
 REPO_RE = re.compile(r"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")
 PATH_RE = re.compile(r"^[A-Za-z0-9._/-]{0,200}$")
@@ -101,7 +108,7 @@ def start(repo, path):
         "--label", "liveniro.live=1",
         f"--cpus={CPUS}", f"--memory={MEMORY}", f"--memory-swap={MEMORY}", "--pids-limit=1024",
         "--security-opt", "no-new-privileges", "--shm-size=512m",
-        "-p", f"{port}:6080",
+        "-p", f"{SESSION_BIND}:{port}:6080",
         # Dependency caches per repo, so the next visitor's build is faster.
         "-v", f"liveniro-cache-{slug}:/root/.cache",
         "-v", f"liveniro-m2-{slug}:/root/.m2",
@@ -168,6 +175,64 @@ class Handler(BaseHTTPRequestHandler):
     def host(self):
         return PUBLIC_HOST or (self.headers.get("Host") or "localhost").rsplit(":", 1)[0]
 
+    def proxy(self, s, rest, query):
+        """Pass /s/<id>/<rest> to the session's noVNC server: files over HTTP, the stream as a WebSocket."""
+        target = "/" + rest + (f"?{query}" if query else "")
+        if self.headers.get("Upgrade", "").lower() == "websocket":
+            return self.splice(s["port"], target)
+        conn = http.client.HTTPConnection("127.0.0.1", s["port"], timeout=15)
+        try:
+            conn.request("GET", target, headers={"Accept-Encoding": "identity"})
+            r = conn.getresponse()
+            body = r.read()
+        except OSError:
+            return self.send(502, page("Not ready", "<h1>The session isn't answering yet.</h1>", refresh=3))
+        finally:
+            conn.close()
+        self.send_response(r.status)
+        for k in ("Content-Type", "Last-Modified", "ETag"):
+            if r.getheader(k):
+                self.send_header(k, r.getheader(k))
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def splice(self, port, target):
+        """Hand the visitor's WebSocket to the session as raw bytes, both ways, until either side closes."""
+        try:
+            up = socket.create_connection(("127.0.0.1", port), timeout=10)
+        except OSError:
+            return self.send(502, "session unavailable", "text/plain")
+        head = [f"GET {target} HTTP/1.1", f"Host: 127.0.0.1:{port}"]
+        head += [f"{k}: {v}" for k, v in self.headers.items() if k.lower() != "host"]
+        up.sendall(("\r\n".join(head) + "\r\n\r\n").encode("latin-1"))
+        client = self.connection
+        up.settimeout(None)
+        client.settimeout(None)
+
+        def pump(src, dst):
+            try:
+                while True:
+                    data = src.recv(65536)
+                    if not data:
+                        break
+                    dst.sendall(data)
+            except OSError:
+                pass
+            finally:
+                for sock in (src, dst):
+                    try:
+                        sock.shutdown(socket.SHUT_RDWR)
+                    except OSError:
+                        pass
+
+        back = threading.Thread(target=pump, args=(up, client), daemon=True)
+        back.start()
+        pump(client, up)
+        back.join()
+        up.close()
+        self.close_connection = True
+
     def do_GET(self):
         url = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(url.query).items()}
@@ -188,6 +253,12 @@ class Handler(BaseHTTPRequestHandler):
             if not sid:
                 return self.send(503, page("Busy", f"<h1>Busy</h1><p>{html.escape(reason)}</p>", refresh=30))
             return self.send(303, "", headers={"Location": f"/s/{sid}"})
+        p = re.match(r"^/s/([A-Za-z0-9_-]+)/(.*)$", url.path)
+        if p:
+            s = sessions.get(p.group(1))
+            if not s:
+                return self.send(410, page("Session over", "<h1>This session is over.</h1>"))
+            return self.proxy(s, p.group(2), url.query)
         m = re.match(r"^/(s|api)/([A-Za-z0-9_-]+)$", url.path)
         if m:
             kind, sid = m.groups()
@@ -200,7 +271,7 @@ class Handler(BaseHTTPRequestHandler):
             if state == "ended":
                 return self.send(410, page("Session over", "<h1>This session is over.</h1><p>Thanks for trying it.</p>"))
             if state == "ready":
-                vnc = SESSION_URL.format(host=self.host(), port=s["port"], password=s["password"])
+                vnc = SESSION_URL.format(sid=sid, host=self.host(), port=s["port"], password=s["password"])
                 return self.send(303, "", headers={"Location": vnc})
             logs = docker("logs", "--tail", "12", s["container"], timeout=15)
             tail = html.escape((logs.stdout + logs.stderr)[-3000:])
