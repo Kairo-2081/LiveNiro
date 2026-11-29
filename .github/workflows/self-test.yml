@@ -311,8 +311,11 @@ jobs:
         run: test "$(curl -s -o /dev/null -w '%{http_code}' 'localhost:8080/run?repo=someone/else')" = 403
       - name: Open the pygame fixture live
         run: |
-          loc="$(curl -s -o /dev/null -w '%{redirect_url}' 'localhost:8080/run?repo=${{ github.repository }}&path=test/fixtures/pygame-bouncer')"
+          loc="$(curl -s -c jar.txt -o /dev/null -w '%{redirect_url}' 'localhost:8080/run?repo=${{ github.repository }}&path=test/fixtures/pygame-bouncer')"
           sid="${loc##*/}"; test -n "$sid"
+          # opening the link again (a reload) returns to the same session, not a new one
+          again="$(curl -s -b jar.txt -o /dev/null -w '%{redirect_url}' 'localhost:8080/run?repo=${{ github.repository }}&path=test/fixtures/pygame-bouncer')"
+          test "${again##*/}" = "$sid"
           echo "SID=$sid" >>"$GITHUB_ENV"
           for _ in $(seq 1 180); do
             state="$(curl -s "localhost:8080/api/$sid" | python3 -c 'import json,sys; print(json.load(sys.stdin)["state"])')"
@@ -384,6 +387,8 @@ jobs:
           done
           echo "Bounce Classic: $state"
           test "$state" = ready
+          # the project came through the repo's cached copy
+          docker exec "liveniro-live-$sid" test -d /root/.cache/liveniro/repo.git
       - name: Screenshot the session
         run: |
           docker exec "liveniro-live-$SID" bash -c 'ffmpeg -loglevel error -f x11grab -i :99 -frames:v 1 /tmp/live.png'

@@ -24,6 +24,7 @@ Standard library only. Configure with environment variables:
   LIVE_SESSION_BIND  address session ports listen on (default 127.0.0.1; 0.0.0.0 exposes them)
 """
 import html
+import http.cookies
 import http.client
 import json
 import os
@@ -174,6 +175,11 @@ def start(repo, path, viewer="desktop"):
     ]
     if path:
         args += ["-e", f"LIVE_PATH={path}"]
+    # The session script from this checkout, so a launcher update takes effect without
+    # waiting for a new image.
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "session.sh")
+    if os.path.isfile(here):
+        args += ["-v", f"{here}:/opt/liveniro/live/session.sh:ro"]
     r = docker(*args, IMAGE, timeout=300)
     if r.returncode != 0:
         with lock:
@@ -478,10 +484,18 @@ class Handler(BaseHTTPRequestHandler):
             if not allowed(repo):
                 return self.send(403, page("Not allowed", f"<h1>{html.escape(repo)} isn't on this launcher's list.</h1>"
                                            "<p class=dim>Its owner can run their own launcher; see LiveNiro's README.</p>"))
+            # Opening the link again (a reload, a second tap) returns to the visitor's own
+            # session instead of building another one that takes a seat and the bandwidth.
+            name = "ln_" + re.sub(r"[^a-z0-9]+", "_", f"{repo}/{path}".lower()).strip("_")
+            jar = http.cookies.SimpleCookie(self.headers.get("Cookie", ""))
+            mine = jar[name].value if name in jar else ""
+            if mine in sessions and sessions[mine]["repo"] == repo and sessions[mine]["path"] == path:
+                return self.send(303, "", headers={"Location": f"/s/{mine}"})
             sid, reason = start(repo, path, viewer_kind(self.headers.get("User-Agent", "")))
             if not sid:
                 return self.send(503, page("Busy", f"<h1>Busy</h1><p>{html.escape(reason)}</p>", refresh=30))
-            return self.send(303, "", headers={"Location": f"/s/{sid}"})
+            cookie = f"{name}={sid}; Path=/; Max-Age={TIMEOUT + BUILD_TIMEOUT}; HttpOnly; SameSite=Lax"
+            return self.send(303, "", headers={"Location": f"/s/{sid}", "Set-Cookie": cookie})
         p = re.match(r"^/s/([A-Za-z0-9_-]+)/(.*)$", url.path)
         if p:
             s = sessions.get(p.group(1))
