@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      gallery:
+        description: "Fixtures whose new recordings replace docs/media/stacks/<fixture>.gif on this branch, comma-separated (e.g. tauri-hello,flutter-counter)"
+        default: ""
 
 jobs:
   pygame:
@@ -467,3 +471,37 @@ jobs:
           name: live-session
           path: live.png
           if-no-files-found: ignore
+
+  # Run by hand: puts the fixtures' new recordings into the README's stack gallery, on the
+  # branch the run was started on, committed as whoever started it.
+  gallery:
+    name: Refresh the README gallery
+    if: github.event_name == 'workflow_dispatch' && inputs.gallery != ''
+    needs: stacks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: liveniro-*
+          path: recordings
+      - name: Commit the recordings
+        env:
+          WANT: ${{ inputs.gallery }}
+        run: |
+          IFS=, read -ra want <<<"$WANT"
+          for f in "${want[@]}"; do
+            f="$(echo "$f" | xargs)"
+            gif="$(find "recordings/liveniro-$f" -name "$f.gif" | head -1)"
+            [ -n "$gif" ] || { echo "No recording for $f"; exit 1; }
+            cp "$gif" "docs/media/stacks/$f.gif"
+            echo "$f: $(du -h "$gif" | cut -f1)"
+          done
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add docs/media/stacks
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git commit -m "docs: refresh the gallery recordings ($WANT)"
+          git push
