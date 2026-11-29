@@ -9,7 +9,8 @@
 A GitHub Action that builds your game, desktop app, web app or console program,
 runs it on a virtual screen, plays it with a short input script (or tours it on
 its own), and puts a GIF of the real thing at the top of your README. On every
-push. No server, no hosting bill.
+push. No server, no hosting bill. And if you want visitors to play it, not just
+watch it, [Run live](#run-live) opens it in their browser.
 
 [![Self-test](https://github.com/Kairo-2081/LiveNiro/actions/workflows/self-test.yml/badge.svg)](https://github.com/Kairo-2081/LiveNiro/actions/workflows/self-test.yml)
 [![Version](https://img.shields.io/github/v/tag/Kairo-2081/LiveNiro?sort=semver&label=version&color=7c3aed)](https://github.com/Kairo-2081/LiveNiro/tags)
@@ -55,14 +56,16 @@ and re-records it every time you push, so the demo never goes stale.
 | **One file to add** | A short workflow file. No Dockerfile, no config file, no account anywhere. |
 | **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, matplotlib), Rust, Go, .NET, Electron, Godot and iGraphics are detected, built and started automatically. |
 | **Web apps** | Node (Vite, Next, React, Vue, Svelte, Angular, Astro, Express), Django, Flask, FastAPI, Streamlit, Gradio, Spring Boot, Laravel, PHP, Go/Rust/ASP.NET servers and static sites: the server is started, its port found, and the site recorded in Chrome, with an automatic tour of its pages if you write no script. |
+| **Databases included** | Postgres, MySQL, MariaDB, MongoDB and Redis are started when the app needs them, with `DATABASE_URL` and friends set; Docker Compose projects run exactly as their author runs them. |
 | **Console programs** | A C, C++, Python, Java, Rust, Go or .NET program with no GUI runs in a styled terminal window, and the script types its input: menus, quizzes and text games record too. |
 | **Anything else** | Any app that opens a window on Linux, with your own `setup`, `build` and `run` commands, and a clear report of what LiveNiro found when it can't tell. |
 | **It plays, not just opens** | An input script clicks, types, holds keys and switches to dialogs while it records. |
 | **Whole-app tours** | Split one run into named scenes (menu, every page, every level): a GIF per scene in a README gallery, plus a full MP4 with chapters. |
 | **Outputs** | A palette-optimised GIF for the README, a sharp MP4, and a poster PNG, all in `.liveniro/`. |
+| **Run live** | A self-hosted launcher lets visitors use the app in their browser: one container per visitor, only your repos, with seat and time limits. |
 | **Stays current** | Runs on every push and rewrites only its own block in your README. |
 | **Fast after the first run** | Gradle, Maven and pip downloads are cached; rate-limited downloads are retried. |
-| **Verified** | Every change is tested in CI against three real projects, one per stack. |
+| **Verified** | Every change is tested in CI: 3 real projects, 18 small apps (one per stack, database and Compose included) and a full Run live session through the real launcher. |
 
 ## Will it work for my project?
 
@@ -797,6 +800,11 @@ one version.
 - [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
 - [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
 - [x] **v0.6.0** · Run live: a self-hosted launcher streams the app to visitors with noVNC (allowlist, seat and time limits, per-session passwords and containers)
+
+Next, and open to contributions:
+
+- [ ] Run live with HTTPS out of the box (a bundled Caddy config), instead of bringing your own reverse proxy
+- [ ] More stacks: Flutter desktop, Kotlin Compose, Tauri ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
 ### Contributing a stack
 

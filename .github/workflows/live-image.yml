@@ -1,9 +1,10 @@
 name: Live image
 
 # Publishes the "Run live" session image to GitHub Container Registry on every release tag.
+# Only full versions (v0.6.0): moving the v0 tag points at a commit that was already published.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v*.*.*"]
   workflow_dispatch:
 
 permissions:
