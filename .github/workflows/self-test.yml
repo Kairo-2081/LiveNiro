@@ -285,10 +285,13 @@ jobs:
               wait 1.5
           - fixture: kotlin-compose
             stack: kotlin
+            # AWT windows only take keys once clicked (no window manager gives them focus).
             actions: |
-              wait 1.5
-              key Up
-              key Up
+              wait 2
+              click 450 378
+              wait 0.6
+              click 450 378
+              wait 0.6
               key Up
               wait 1.5
           - fixture: godot-4
