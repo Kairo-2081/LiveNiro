@@ -304,7 +304,7 @@ jobs:
         run: docker build -q -f live/Dockerfile -t liveniro-live .
       - name: Start the launcher
         run: |
-          LIVE_ALLOW="${{ github.repository }}" LIVE_IMAGE=liveniro-live LIVE_TIMEOUT=180 \
+          LIVE_ALLOW="${{ github.repository }},Kairo-2081/bounce-classic" LIVE_IMAGE=liveniro-live LIVE_TIMEOUT=180 \
             nohup python3 live/launcher.py >launcher.log 2>&1 &
           for _ in $(seq 1 20); do curl -sf localhost:8080/healthz && break; sleep 1; done
       - name: Other repos are refused
@@ -349,6 +349,18 @@ jobs:
           s = socket.create_connection(("127.0.0.1", 5900)); s.recv(12); s.send(b"RFB 003.008\n")
           n = s.recv(1)[0]; types = list(s.recv(n)); print("security types", types)
           assert types == [2], "VNC must ask for a password"'
+      - name: Open an iGraphics game live (needs packages the image doesn't ship)
+        run: |
+          loc="$(curl -s -o /dev/null -w '%{redirect_url}' 'localhost:8080/run?repo=Kairo-2081/bounce-classic')"
+          sid="${loc##*/}"; test -n "$sid"
+          for _ in $(seq 1 120); do
+            state="$(curl -s "localhost:8080/api/$sid" | python3 -c 'import json,sys; print(json.load(sys.stdin)["state"])')"
+            [ "$state" = ready ] && break
+            [ "$state" = ended ] && { curl -s "localhost:8080/s/$sid" | sed 's/<[^>]*>//g' | tail -30; exit 1; }
+            sleep 5
+          done
+          echo "Bounce Classic: $state"
+          test "$state" = ready
       - name: Screenshot the session
         run: |
           docker exec "liveniro-live-$SID" bash -c 'ffmpeg -loglevel error -f x11grab -i :99 -frames:v 1 /tmp/live.png'
