@@ -54,7 +54,7 @@ and re-records it every time you push, so the demo never goes stale.
 | | |
 | --- | --- |
 | **One file to add** | A short workflow file. No Dockerfile, no config file, no account anywhere. |
-| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, matplotlib), Rust, Go, .NET, Electron, Godot and iGraphics are detected, built and started automatically. |
+| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, matplotlib), Rust, Go, .NET, Electron, Tauri, Flutter, Kotlin Compose, Godot and iGraphics are detected, built and started automatically. |
 | **Web apps** | Node (Vite, Next, React, Vue, Svelte, Angular, Astro, Express), Django, Flask, FastAPI, Streamlit, Gradio, Spring Boot, Laravel, PHP, Go/Rust/ASP.NET servers and static sites: the server is started, its port found, and the site recorded in Chrome, with an automatic tour of its pages if you write no script. |
 | **Databases included** | Postgres, MySQL, MariaDB, MongoDB and Redis are started when the app needs them, with `DATABASE_URL` and friends set; Docker Compose projects run exactly as their author runs them. |
 | **Console programs** | A C, C++, Python, Java, Rust, Go or .NET program with no GUI runs in a styled terminal window, and the script types its input: menus, quizzes and text games record too. |
@@ -72,7 +72,7 @@ and re-records it every time you push, so the demo never goes stale.
 | You built … | LiveNiro … | You add |
 | --- | --- | --- |
 | A **game** (iGraphics, SFML, SDL2, raylib, pygame, Godot, Rust, Go …) | builds it, opens its window, and plays it with your keys | a few lines of `hold Right 2` / `key Up` so it does more than sit on the menu |
-| A **desktop app** (JavaFX, Swing, Qt, tkinter, Electron, .NET …) | builds it and records its window, dialogs included | optional clicks and typing (`click`, `type`, `focus` for dialogs) |
+| A **desktop app** (JavaFX, Swing, Qt, tkinter, Electron, Tauri, Flutter, Compose, .NET …) | builds it and records its window, dialogs included | optional clicks and typing (`click`, `type`, `focus` for dialogs) |
 | A **website or web app** (React, Vite, Next, Django, Flask, Spring Boot, PHP, plain HTML …) | starts the server and any database it needs (Postgres, MySQL, MongoDB, Redis), finds its port, and clicks through every page on its own | nothing; or a script with selectors like `click text=Sign in` |
 | A **Docker Compose** project (Rails, Phoenix, Laravel Sail, anything with a Dockerfile) | runs `docker compose up` with every service in the file and records the published port | nothing |
 | A **console program** (C, C++, Python, Java, Rust, Go, .NET) | runs it in a terminal window | the answers to its prompts: `type 2`, `key Return` |
@@ -170,7 +170,7 @@ build system, installs the libraries and starts the app by itself.
 </tr>
 </table>
 
-Also covered by the self-test: Go (Ebitengine), .NET (console), Electron and Godot 4.
+Also covered by the self-test: Go (Ebitengine), .NET (console), Electron, Tauri 2, Flutter, Kotlin Compose and Godot 4.
 
 ## Found by LiveNiro
 
@@ -285,6 +285,9 @@ afterwards, so Gradle daemons and child processes never outlive the run.
 | **go** | `go.mod` | `go mod tidy` if there's no `go.sum`, then `go build` of the module root or the first `cmd/…`; cgo headers for Ebitengine, Fyne, raylib-go, Gio, GLFW, go-sdl2 | The built binary. No GUI module → terminal |
 | **dotnet** | a `.csproj` / `.fsproj` | `dotnet build -c Release`, installing the SDK the project targets if the runner lacks it | `dotnet run`. Avalonia, MonoGame, Raylib-cs, Silk.NET, OpenTK, Eto → window; otherwise terminal. WinForms/WPF stop with a clear "Windows only" error |
 | **electron** | `electron` in `package.json` | npm / pnpm / yarn install, then the `build` script if there is one | `npx electron .` without the sandbox or GPU |
+| **tauri**<br/><sub>Tauri 2</sub> | a `tauri.conf.json` | WebKitGTK 4.1 and Tauri's Linux prerequisites, the frontend's dependencies (npm / pnpm / yarn / bun), then `tauri build --no-bundle` with the project's CLI (or `cargo tauri`), which runs your `beforeBuildCommand` | The built binary, WebKitGTK without GPU features. Tauri 1 needs WebKitGTK 4.0, which Ubuntu 24.04 no longer ships |
+| **flutter**<br/><sub>Flutter desktop</sub> | `pubspec.yaml` with the Flutter SDK | The workflow's Flutter, or the stable SDK downloaded once (cached); a `linux/` runner generated if the project has none; `flutter build linux --release` | The app in `build/linux/x64/release/bundle`, on software OpenGL |
+| **kotlin**<br/><sub>Compose Multiplatform</sub> | a Gradle build using `compose.desktop` | The Java version from your build file; only the desktop target is compiled (`compileKotlinDesktop`, `…Jvm` or `compileKotlin`), so Android and iOS targets are skipped | `./gradlew run`, with Skia drawing in software |
 | **godot** | `project.godot` | Downloads the engine version the project names (3.x or 4.x, cached) and imports assets | The project straight from source, on the OpenGL Compatibility renderer |
 | **web** | `package.json`, `manage.py`, a Flask/FastAPI/Streamlit/Gradio app, Spring Boot, `artisan`, `index.php`, a Go/Rust/ASP.NET server, or an `index.html` | Dependencies for its ecosystem (npm/pnpm/yarn, a virtualenv, Maven/Gradle, Composer …) | The dev server, found on whatever port it opens, recorded in Chrome. See [Web apps](#web-apps) |
 | *any* | a C/C++, Java or Python program with a `main` and no GUI | As its language above | In a terminal window. See [Console programs](#console-programs) |
@@ -788,7 +791,7 @@ fresh runner:
 | pygame | [`test/fixtures/pygame-bouncer`](./test/fixtures/pygame-bouncer) | Steer the paddle left and right |
 | iGraphics | [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) | A full tour: menu, leaderboard, help and all three levels, using `restart` and `sh` |
 | JavaFX | [BookVerse](https://github.com/Kairo-2081/LibraryManager) | Welcome → login dialog → dashboard |
-| Every stack | 16 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack, and tours check their scene count |
+| Every stack | 19 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Tauri 2, Flutter, Kotlin Compose, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack, and tours check their scene count |
 
 The log ends with the windows that were open when recording stopped, so a
 scripted flow that went wrong (a dialog still open, an error alert) is visible
@@ -839,11 +842,12 @@ one version.
 - [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
 - [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
 - [x] **v0.6.0** · Run live: a self-hosted launcher streams the app to visitors with noVNC (allowlist, seat and time limits, per-session passwords and containers)
+- [x] **Next** · Tauri 2, Flutter desktop and Kotlin Compose Multiplatform stacks
 
 Next, and open to contributions:
 
 - [ ] Run live with HTTPS out of the box (a bundled Caddy config), instead of bringing your own reverse proxy
-- [ ] More stacks: Flutter desktop, Kotlin Compose, Tauri ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
+- [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
 ### Contributing a stack
 
