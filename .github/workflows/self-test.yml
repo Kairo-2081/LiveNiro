@@ -325,6 +325,23 @@ jobs:
           vnc="$(curl -s -o /dev/null -w '%{redirect_url}' "localhost:8080/s/$sid")"
           echo "Visitors go to: ${vnc%%password=*}password=…"
           curl -sf "${vnc%%\?*}" >/dev/null
+      - name: The stream comes through the launcher's one port
+        run: |
+          python3 - <<'PY'
+          import os, socket
+          sid = os.environ["SID"]
+          s = socket.create_connection(("127.0.0.1", 8080), timeout=10)
+          s.sendall((f"GET /s/{sid}/websockify HTTP/1.1\r\nHost: localhost:8080\r\nUpgrade: websocket\r\n"
+                     "Connection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n"
+                     "Sec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: binary\r\n\r\n").encode())
+          data = b""
+          while b"RFB 003" not in data:
+              chunk = s.recv(4096)
+              assert chunk, f"connection closed: {data[:200]!r}"
+              data += chunk
+          assert data.startswith(b"HTTP/1.1 101"), data[:100]
+          print("WebSocket upgraded and the VNC server answered through the launcher")
+          PY
       - name: The stream needs the session's password
         run: |
           docker exec "liveniro-live-$SID" python3 -c '

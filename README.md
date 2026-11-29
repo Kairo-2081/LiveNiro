@@ -528,26 +528,32 @@ README  ▶ Run it live ──▶  your launcher ──▶ one container per vis
                             time limit        removed when the time is up
 ```
 
-It runs on a server you control. Running strangers' builds is not something a
-free shared service can do safely, so you host it for your own repos:
+It runs on a machine you control: a small server, or your own PC. Running
+strangers' builds is not something a free shared service can do safely, so you
+host it for your own repos. Everything (the pages, the noVNC client and the
+stream) goes through the launcher's **one port**, so it works behind a tunnel or
+a reverse proxy.
 
-1. On any Linux server with Docker and Python 3 (a $5–10/month VPS is enough for
-   a couple of seats), get the launcher and start it with your repos on the list:
+1. On a Linux machine with Docker and Python 3 (a small VPS, or WSL on your own
+   PC), get the launcher and start it with your repos on the list:
 
    ```
    git clone https://github.com/Kairo-2081/LiveNiro
    cd LiveNiro/live
    docker pull ghcr.io/kairo-2081/liveniro-live:latest
-   LIVE_ALLOW="your-name/*" LIVE_PUBLIC_HOST=live.example.com python3 launcher.py
+   LIVE_ALLOW="your-name/*" python3 launcher.py
    ```
 
-2. Open ports `8080` (the launcher) and `6100-6119` (the sessions).
+2. Make port `8080` reachable: open it on a server, or on a home PC publish it
+   with a tunnel. [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) is free
+   and gives a fixed HTTPS address with no router setup:
+   `tailscale funnel --bg 8080` → `https://your-pc.your-tailnet.ts.net`.
 3. Add the link to your workflow:
 
    ```yaml
          - uses: Kairo-2081/LiveNiro@v0
            with:
-             live-url: http://live.example.com:8080
+             live-url: https://your-pc.your-tailnet.ts.net
    ```
 
 The demo block in your README gets a **▶ Run it live** link next to the MP4.
@@ -559,7 +565,8 @@ there is no shell, and console programs only read a line. Each session gets:
 - **its own password:** the visitor's link carries it, so scanning the ports
   gets nobody into someone else's session;
 - **its own container:** capped in CPU, memory and processes, with
-  `no-new-privileges`, and deleted when the session ends.
+  `no-new-privileges`, listening only on `127.0.0.1`, and deleted when the
+  session ends.
 
 | Setting | Default | |
 | --- | --- | --- |
@@ -568,9 +575,9 @@ there is no shell, and console programs only read a line. Each session gets:
 | `LIVE_TIMEOUT` | `600` | Seconds each visitor gets once the app is up |
 | `LIVE_BUILD_TIMEOUT` | `900` | Seconds a session may spend building |
 | `LIVE_CPUS` / `LIVE_MEMORY` | `2` / `4g` | Limits per session |
-| `LIVE_PORTS` | `6100-6119` | Host ports for sessions |
-| `LIVE_PUBLIC_HOST` | the request's host | Host name visitors use to reach session ports |
-| `LIVE_SESSION_URL` | `http://{host}:{port}/vnc.html?…` | Where visitors are sent; point it at a reverse proxy for HTTPS |
+| `LIVE_PORTS` | `6100-6119` | Local ports for sessions; only the launcher talks to them |
+| `LIVE_SESSION_BIND` | `127.0.0.1` | Where session ports listen; `0.0.0.0` exposes them directly |
+| `LIVE_SESSION_URL` | through the launcher | Where visitors are sent once the app is up, if you serve noVNC some other way |
 | `LIVE_IMAGE` | `ghcr.io/kairo-2081/liveniro-live:latest` | The session image (`live/Dockerfile`) |
 
 A session uses the same `stack`, `path`, `setup`, `build`, `run`, `services` and
