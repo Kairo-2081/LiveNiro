@@ -168,7 +168,10 @@ def start(repo, path, viewer="desktop"):
         sid = secrets.token_urlsafe(9)
         sessions[sid] = {"repo": repo, "path": path, "port": port, "container": PREFIX + sid,
                          "password": secrets.token_urlsafe(6),  # VNC uses 8 characters
-                         "started": time.time(), "ready_at": None}
+                         "started": time.time(), "ready_at": None,
+                         # Until 'docker run' returns there is no container yet; the reaper must
+                         # not take that for a session that died (and remove it as it appears).
+                         "starting": True}
     slug = re.sub(r"[^a-z0-9]+", "-", repo.lower())
     args = [
         # No --rm: when a session dies, its log is read before the container is removed.
@@ -200,6 +203,7 @@ def start(repo, path, viewer="desktop"):
             sessions.pop(sid, None)
         print(r.stderr, file=sys.stderr)
         return None, "The session could not be started."
+    sessions[sid]["starting"] = False
     threading.Thread(target=fetch_previews, args=(repo,), daemon=True).start()
     return sid, None
 
@@ -221,6 +225,8 @@ def reaper():
         time.sleep(10)
         now = time.time()
         for sid, s in list(sessions.items()):
+            if s.get("starting"):
+                continue
             if s["ready_at"] is None and stream_up(s["port"]):
                 s["ready_at"] = now
             if not running(s["container"]):
