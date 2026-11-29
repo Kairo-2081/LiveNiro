@@ -33,7 +33,7 @@ push. No server, no hosting bill.
 
 [At a glance](#at-a-glance) · [Will it work?](#will-it-work-for-my-project) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
-[Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Options](#options) · [Recipes](#recipes) ·
+[Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Run live](#run-live) · [Options](#options) · [Recipes](#recipes) ·
 [Engineering](#engineering) · [Status](#project-status-and-roadmap)
 
 </div>
@@ -511,6 +511,70 @@ with `sh` and load it after a `restart`, like the Level 2 scene above. Many
 games also accept a level number on the command line or an environment
 variable; `restart` re-runs your `run:` command, so either works.
 
+## Run live
+
+A GIF shows the app. **Run live** lets a visitor use it: they click a link in your
+README, LiveNiro builds the project in a fresh container, and the app opens in their
+browser. They can play the game, sign in to the app or type into the console
+program, with no install and nothing to download.
+
+```
+README  ▶ Run it live ──▶  your launcher ──▶ one container per visitor
+                            allowlist         clone, build, run (same settings as your workflow)
+                            seat limit        x11vnc ──▶ noVNC in the visitor's browser
+                            time limit        removed when the time is up
+```
+
+It runs on a server you control. Running strangers' builds is not something a
+free shared service can do safely, so you host it for your own repos:
+
+1. On any Linux server with Docker and Python 3 (a $5–10/month VPS is enough for
+   a couple of seats), get the launcher and start it with your repos on the list:
+
+   ```
+   git clone https://github.com/Kairo-2081/LiveNiro
+   cd LiveNiro/live
+   docker pull ghcr.io/kairo-2081/liveniro-live:latest
+   LIVE_ALLOW="your-name/*" LIVE_PUBLIC_HOST=live.example.com python3 launcher.py
+   ```
+
+2. Open ports `8080` (the launcher) and `6100-6119` (the sessions).
+3. Add the link to your workflow:
+
+   ```yaml
+         - uses: Kairo-2081/LiveNiro@v0
+           with:
+             live-url: http://live.example.com:8080
+   ```
+
+The demo block in your README gets a **▶ Run it live** link next to the MP4.
+
+**Safety.** The launcher only starts repos on `LIVE_ALLOW`, so nobody can use your
+server to run their own code. A visitor gets the app's window and nothing else:
+there is no shell, and console programs only read a line. Each session gets:
+
+- **its own password:** the visitor's link carries it, so scanning the ports
+  gets nobody into someone else's session;
+- **its own container:** capped in CPU, memory and processes, with
+  `no-new-privileges`, and deleted when the session ends.
+
+| Setting | Default | |
+| --- | --- | --- |
+| `LIVE_ALLOW` | *(required)* | Repos it may run: `owner/repo` or `owner/*`, comma-separated |
+| `LIVE_MAX_SESSIONS` | `3` | Visitors at once; the next one sees "busy, try again in a few minutes" |
+| `LIVE_TIMEOUT` | `600` | Seconds each visitor gets once the app is up |
+| `LIVE_BUILD_TIMEOUT` | `900` | Seconds a session may spend building |
+| `LIVE_CPUS` / `LIVE_MEMORY` | `2` / `4g` | Limits per session |
+| `LIVE_PORTS` | `6100-6119` | Host ports for sessions |
+| `LIVE_PUBLIC_HOST` | the request's host | Host name visitors use to reach session ports |
+| `LIVE_SESSION_URL` | `http://{host}:{port}/vnc.html?…` | Where visitors are sent; point it at a reverse proxy for HTTPS |
+| `LIVE_IMAGE` | `ghcr.io/kairo-2081/liveniro-live:latest` | The session image (`live/Dockerfile`) |
+
+A session uses the same `stack`, `path`, `setup`, `build`, `run`, `services` and
+`screen` as your LiveNiro workflow step, so whatever records in CI runs live.
+Dependency caches (Maven, Gradle, npm, pip) are kept per repo, so later visitors skip
+the downloads; the first one waits for the full build.
+
 ## Options
 
 | Input | Default | What it does |
@@ -529,6 +593,7 @@ variable; `restart` re-runs your `run:` command, so either works.
 | `scene-gif-width` | `560` | Width of each scene's GIF in a tour |
 | `terminal` | `auto` | Run the program in a terminal window: `auto` (when it has no GUI), `true` or `false` |
 | `web-path` | `/` | Web apps: the page to open first |
+| `live-url` | | Your [Run live](#run-live) launcher; adds a **▶ Run it live** link to the README block |
 | `services` | `auto` | Web apps: databases to start (`postgres`, `mysql`, `mariadb`, `mongodb`, `redis`), `auto` or `none`. See [Databases](#databases-and-compose) |
 | `web-pages` | `6` | Web apps with no script: how many pages the automatic tour visits |
 | `screen` | `1600x900` | Virtual screen size |
@@ -713,15 +778,15 @@ Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 - **Software rendering.** No GPU on runners, so heavy 3D scenes record slowly.
 - **Some libraries are built from source**, adding about a minute: raylib always (Ubuntu doesn't package it), and SFML when your code targets a different major version than Ubuntu ships (current runners have SFML 3; most existing projects use SFML 2).
 - **No sound** in the recording.
-- **A recording, not the live app.** Visitors watch a GIF; they can't play it.
-  A self-hostable "▶ Run live" launcher is on the roadmap.
+- **Run live needs a server.** The recording is free on GitHub's runners; letting
+  visitors play needs the [self-hosted launcher](#run-live).
 - **Coordinates are pixels.** If your layout moves, update the script (or click
   a point that stays inside the button in both layouts).
 
 ## Project status and roadmap
 
-LiveNiro is at **v0.5.0** and records the showcase projects above on every push. Pin
-`@v0` to get fixes automatically, or a full tag such as `@v0.5.0` to stay on
+LiveNiro is at **v0.6.0** and records the showcase projects above on every push. Pin
+`@v0` to get fixes automatically, or a full tag such as `@v0.6.0` to stay on
 one version.
 
 - [x] **v0.1** · iGraphics, JavaFX, pygame and custom stacks; input scripts; README block; self-test on real projects
@@ -731,7 +796,7 @@ one version.
 - [x] **v0.3.0** · zero-config C/C++ (CMake, Make, qmake, plain sources; SFML, SDL2, raylib, GLFW, GLUT, Qt), Java Swing/AWT, and Python GUIs beyond pygame
 - [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
 - [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
-- [ ] **v0.6** · "▶ Run live" badge backed by a self-hostable noVNC launcher
+- [x] **v0.6.0** · Run live: a self-hosted launcher streams the app to visitors with noVNC (allowlist, seat and time limits, per-session passwords and containers)
 
 ### Contributing a stack
 
