@@ -574,6 +574,11 @@ each frame as it changes instead of waiting for the browser to ask for it. Over 
 150 ms round trip (a home PC behind a tunnel, a phone on mobile data) that is 23 screen
 updates a second instead of 6.
 
+**Each repo is downloaded once.** A repo's sessions share a copy of it in its cache
+volume: the first visitor downloads the project, later ones fetch only what changed, and
+visitors who arrive together wait for one download instead of each starting their own.
+Opening the link again (a reload, a second tap) returns to the session already running.
+
 **Lighter on phones.** The launcher tells the app who is watching: `LN_VIEWER` is
 `phone` for phones and tablets and `desktop` otherwise. A game whose whole screen moves
 can draw at a smaller size for phones, so each frame is cheaper to send. Bounce Classic
