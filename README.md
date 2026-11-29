@@ -574,6 +574,11 @@ each frame as it changes instead of waiting for the browser to ask for it. Over 
 150 ms round trip (a home PC behind a tunnel, a phone on mobile data) that is 23 screen
 updates a second instead of 6.
 
+**Lighter on phones.** The launcher tells the app who is watching: `LN_VIEWER` is
+`phone` for phones and tablets and `desktop` otherwise. A game whose whole screen moves
+can draw at a smaller size for phones, so each frame is cheaper to send. Bounce Classic
+draws at half size for phones: on a 1 Mbit/s link that is 11 frames a second instead of 5.
+
 **Sound.** VNC carries only the picture, so the session has its own sound path: a
 virtual sound card (PulseAudio) that the app plays into, streamed to the visitor's
 browser next to the picture. Visitors tap **🔈 Tap for sound**, since browsers only
