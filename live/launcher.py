@@ -214,130 +214,164 @@ pre{{padding:12px;white-space:pre-wrap;color:#c4b5fd;max-height:40vh;overflow:au
 
 WAITING_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Starting {{REPO}} · LiveNiro</title>
+<title>Building {{NAME}} · LiveNiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#0d0a1a; --card:#1a1530; --ink:#ede9fe; --dim:#a5a0c0; --pink:#f472b6; --violet:#8b5cf6; --teal:#2dd4bf; }
+  :root {
+    --night: #101532; --surface: #1b2250; --line: #2c3570; --paper: #f5f6ff; --mist: #c9cef2; --quiet: #8d94c4;
+    --signal: #ff5ca8; --mint: #5eead4;
+    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+    --sans: Manrope, "Segoe UI", system-ui, sans-serif;
+  }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 80% -10%, #2a1650 0%, var(--bg) 60%); color:var(--ink);
-         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display:flex; justify-content:center; }
-  main { width:min(960px, 100%); padding: 6vh 22px 40px; }
-  .eyebrow { color:var(--pink); font-weight:700; letter-spacing:.12em; font-size:13px; text-transform:uppercase; }
-  h1 { font-size: clamp(26px, 4vw, 40px); margin:6px 0 4px; overflow-wrap:anywhere; }
-  .sub { color:var(--dim); margin:0 0 26px; }
-  .stage-wrap { display:grid; grid-template-columns: 140px 1fr; gap:26px; align-items:center; background:var(--card);
-                border-radius:22px; padding:22px 26px; box-shadow:0 20px 60px #0007; }
-  .ballbox { position:relative; height:120px; }
-  .ball { position:absolute; left:50%; width:42px; height:42px; margin-left:-21px; border-radius:50%;
-          background: radial-gradient(circle at 32% 30%, #ffb4dc, var(--pink) 45%, #b8327a);
-          animation: bounce 0.9s cubic-bezier(.5,0,.5,1) infinite; }
-  .shadow { position:absolute; left:50%; bottom:4px; width:46px; height:10px; margin-left:-23px; border-radius:50%;
-            background:#0008; animation: shadow 0.9s cubic-bezier(.5,0,.5,1) infinite; }
-  @keyframes bounce { 0%,100% { top:0; transform:scale(1,1); } 45% { transform:scale(.95,1.06); }
-                      88% { top:72px; transform:scale(1.14,.86); } }
-  @keyframes shadow { 0%,100% { transform:scale(.45); opacity:.35; } 88% { transform:scale(1); opacity:.8; } }
-  .steps { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
-  .step { flex:1; min-width:84px; font-size:13px; color:var(--dim); }
-  .step i { display:block; height:6px; border-radius:6px; background:#2b2547; margin-bottom:7px; overflow:hidden; position:relative; }
-  .step.done i { background:var(--teal); }
-  .step.now i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, var(--pink), transparent);
-                       animation: sweep 1.2s linear infinite; }
-  .step.now { color:var(--ink); font-weight:700; }
-  .step.done { color:var(--teal); }
-  @keyframes sweep { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
-  .status { font-size:20px; font-weight:700; margin:0; }
-  .timer { color:var(--dim); font-variant-numeric: tabular-nums; margin-top:4px; }
-  .tip { margin-top:14px; color:#c4b5fd; min-height:1.4em; transition:opacity .4s; }
-  .preview { margin-top:22px; background:var(--card); border-radius:22px; overflow:hidden; box-shadow:0 20px 60px #0007; display:none; }
-  .preview .head { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; color:var(--dim); font-size:14px; }
-  .preview .head b { color:var(--ink); font-size:16px; }
-  .preview .frame { position:relative; aspect-ratio:16/9; background:#000; }
-  .preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .8s; }
-  .preview img.on { opacity:1; }
-  .dots { display:flex; gap:6px; }
-  .dots span { width:8px; height:8px; border-radius:50%; background:#3b335e; }
-  .dots span.on { background:var(--pink); }
-  details { margin-top:18px; color:var(--dim); }
-  summary { cursor:pointer; }
-  pre { background:#120e22; border-radius:12px; padding:14px; white-space:pre-wrap; color:#c4b5fd; font-size:12.5px; max-height:34vh; overflow:auto; }
-  @media (max-width:560px) { .stage-wrap { grid-template-columns:1fr; } .ballbox { height:100px; } }
-  @media (prefers-reduced-motion: reduce) { .ball, .shadow, .step.now i::after { animation:none; } }
+  html { background: var(--night); }
+  body { margin: 0; min-height: 100vh; color: var(--paper); font: 400 17px/1.6 var(--sans);
+         background: radial-gradient(900px 520px at 85% -8%, #263172 0%, transparent 70%), var(--night); }
+  main { max-width: 760px; margin: 0 auto; padding: clamp(40px, 9vh, 96px) 28px 56px; }
+  .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--mist); font-weight: 600; font-size: 15px;
+           text-decoration: none; }
+  .brand svg { width: 18px; height: 18px; }
+  .owner { margin: 44px 0 0; color: var(--quiet); font-size: 17px; font-weight: 500; }
+  h1 { margin: 2px 0 0; font: 400 clamp(52px, 10vw, 96px)/0.98 var(--serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .lede { margin: 20px 0 0; max-width: 34em; color: var(--mist); font-size: 18px; }
+
+  .track { position: relative; margin: 64px 0 0; padding-top: 46px; }
+  .rail { position: relative; height: 3px; border-radius: 3px; background: var(--line); }
+  .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 3px; background: var(--signal);
+          transition: width 0.9s cubic-bezier(.3,.7,.2,1); }
+  .rider { position: absolute; top: 46px; left: 0; width: 0; height: 0; transition: left 0.9s cubic-bezier(.3,.7,.2,1); }
+  .ball { position: absolute; left: -13px; bottom: 3px; width: 26px; height: 26px; border-radius: 50%;
+          background: radial-gradient(circle at 34% 30%, #ffd1e7 0%, var(--signal) 46%, #c22f78 100%);
+          box-shadow: 0 6px 18px #ff5ca855; animation: hop 1.1s cubic-bezier(.45,0,.55,1) infinite; }
+  .rider::after { content: ""; position: absolute; left: -10px; top: -2px; width: 20px; height: 5px; border-radius: 50%;
+                  background: #0007; animation: squash 1.1s cubic-bezier(.45,0,.55,1) infinite; }
+  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1.08, .92); } 50% { transform: translateY(-22px) scale(.97, 1.03); } }
+  @keyframes squash { 0%, 100% { transform: scale(1); opacity: .7; } 50% { transform: scale(.55); opacity: .3; } }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); margin: 16px 0 0; padding: 0; list-style: none; }
+  .steps li { font-size: 14px; color: var(--quiet); text-align: center; }
+  .steps li.done { color: var(--mint); }
+  .steps li.now { color: var(--paper); font-weight: 600; }
+
+  .status { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 30px 0 0; }
+  .status p { margin: 0; font-size: 22px; font-weight: 600; }
+  .status time { color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tip { margin: 8px 0 0; color: var(--mist); min-height: 1.6em; transition: opacity .5s; }
+
+  figure { margin: 56px 0 0; display: none; }
+  .screen { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000;
+            box-shadow: 0 0 0 1px var(--line), 0 30px 80px #05082099; }
+  .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s; }
+  .screen img.on { opacity: 1; }
+  figcaption { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: var(--quiet); font-size: 15px; }
+  figcaption b { color: var(--paper); font-weight: 600; }
+  .dots { display: flex; gap: 7px; }
+  .dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--line); cursor: pointer; }
+  .dots button.on { background: var(--signal); }
+  .dots button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+
+  details { margin: 40px 0 0; color: var(--quiet); font-size: 15px; }
+  summary { cursor: pointer; width: fit-content; }
+  pre { margin: 12px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--surface); color: var(--mist);
+        font: 13px/1.55 ui-monospace, "SF Mono", Consolas, monospace; white-space: pre-wrap; max-height: 32vh; overflow: auto; }
+  footer { margin-top: 56px; color: var(--quiet); font-size: 14px; }
+  footer a { color: var(--mist); }
+
+  @media (max-width: 560px) {
+    .steps li:not(.now) { color: transparent; }
+    .status { flex-direction: column; gap: 4px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ball, .rider::after { animation: none; }
+    .fill, .rider, .screen img, .tip { transition: none; }
+  }
 </style></head>
 <body><main>
-  <div class="eyebrow">▶ Run live · LiveNiro</div>
-  <h1>Starting {{REPO}}</h1>
-  <p class="sub">The real project is being built just for you. This page opens it by itself; you'll get {{MINUTES}} minutes with it.</p>
-  <section class="stage-wrap">
-    <div class="ballbox"><div class="ball"></div><div class="shadow"></div></div>
-    <div>
-      <div class="steps" id="steps"></div>
-      <p class="status" id="status">Getting ready…</p>
-      <div class="timer" id="timer">0:00</div>
-      <div class="tip" id="tip"></div>
-    </div>
+  <a class="brand" href="https://github.com/Kairo-2081/LiveNiro">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#ff5ca8" stroke-width="2"/><path d="M8 6.5v7l5.5-3.5z" fill="#ff5ca8"/></svg>
+    LiveNiro
+  </a>
+  <p class="owner">{{OWNER}} /</p>
+  <h1>{{NAME}}</h1>
+  <p class="lede">is being built from source, just for you. It opens on this page by itself, and it's yours for {{MINUTES}} minutes.</p>
+
+  <section class="track" aria-label="Build progress">
+    <div class="rail"><div class="fill" id="fill"></div></div>
+    <div class="rider" id="rider"><div class="ball"></div></div>
+    <ol class="steps" id="steps">
+      <li>Fetch code</li><li>Install tools</li><li>Build</li><li>Start</li><li>Open</li>
+    </ol>
   </section>
-  <section class="preview" id="preview">
-    <div class="head"><span>While you wait · <b id="cap"></b></span><div class="dots" id="dots"></div></div>
-    <div class="frame" id="frame"></div>
-  </section>
-  <details><summary>Show build log</summary><pre id="log"></pre></details>
+  <div class="status"><p id="status" aria-live="polite">Fetching the code</p><time id="timer">0:00</time></div>
+  <p class="tip" id="tip"></p>
+
+  <figure id="preview">
+    <div class="screen" id="frame"></div>
+    <figcaption><span>What's inside: <b id="cap"></b></span><span class="dots" id="dots"></span></figcaption>
+  </figure>
+
+  <details><summary>Build log</summary><pre id="log">Waiting for the first lines…</pre></details>
+  <footer>Run live by <a href="https://github.com/Kairo-2081/LiveNiro">LiveNiro</a>. Every visitor gets a private copy that's deleted afterwards.</footer>
 </main>
 <script>
 "use strict";
 const SID = "{{SID}}";
-const words = ["Fetching the code", "Installing what it needs", "Compiling", "Opening it on a virtual screen", "Ready! Opening it…"];
+const words = ["Fetching the code", "Installing what it needs", "Compiling", "Opening it on a virtual screen", "Ready, opening it"];
 const tips = [
-  "Tip: tap 🔈 Tap for sound once it opens; browsers only play sound after a tap.",
-  "Tip: on a phone, tap the screen during a game for on-screen controls.",
-  "The first start takes longest; the app is built from source, the way its author runs it.",
-  "This runs in its own sandbox, made just for you and deleted afterwards.",
-  "Tip: the noVNC tab on the left edge has fullscreen and an on-screen keyboard.",
-  "Made with LiveNiro: any GitHub project, live in the browser."];
-const start = Date.now();
-let elapsedBase = 0, stage = -1, slides = [], slide = 0, tipN = 0;
+  "Once it opens, tap the sound button in the corner to hear it.",
+  "On a phone, tap the screen during a game to bring up on-screen controls.",
+  "The first start is the slowest: everything is built from source.",
+  "The tab on the left edge of the app has fullscreen and an on-screen keyboard."];
 const $ = (id) => document.getElementById(id);
+const started = Date.now();
+let base = 0, stage = -1, slides = [], slide = 0, tipN = 0, rotator = null;
 
-function drawSteps(st, names) {
-  $("steps").innerHTML = names.map((n, i) => `<div class="step ${i < st ? "done" : i === st ? "now" : ""}"><i></i>${n}</div>`).join("");
+function setStage(st) {
+  stage = st;
+  const at = (st + 0.5) / 5 * 100;
+  $("fill").style.width = at + "%";
+  $("rider").style.left = at + "%";
+  [...$("steps").children].forEach((li, i) => li.className = i < st ? "done" : i === st ? "now" : "");
+  $("status").textContent = words[st];
 }
 function tick() {
-  const s = elapsedBase + Math.floor((Date.now() - start) / 1000);
-  $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} so far`;
+  const s = base + Math.floor((Date.now() - started) / 1000);
+  $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 function nextTip() {
   $("tip").style.opacity = 0;
-  setTimeout(() => { $("tip").textContent = tips[tipN++ % tips.length]; $("tip").style.opacity = 1; }, 400);
+  setTimeout(() => { $("tip").textContent = tips[tipN++ % tips.length]; $("tip").style.opacity = 1; }, 500);
+}
+function show(i) {
+  const imgs = $("frame").children, dots = $("dots").children;
+  imgs[slide].classList.remove("on"); dots[slide].classList.remove("on");
+  slide = i;
+  imgs[slide].classList.add("on"); dots[slide].classList.add("on");
+  $("cap").textContent = slides[slide].caption;
 }
 function showSlides(list) {
   if (slides.length || !list.length) return;
   slides = list;
   $("frame").innerHTML = list.map((p, i) => `<img src="${p.url}" alt="${p.caption}" class="${i ? "" : "on"}">`).join("");
-  $("dots").innerHTML = list.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("");
+  $("dots").innerHTML = list.map((p, i) => `<button class="${i ? "" : "on"}" aria-label="Show ${p.caption}"></button>`).join("");
+  [...$("dots").children].forEach((b, i) => b.onclick = () => { show(i); clearInterval(rotator); rotator = setInterval(() => show((slide + 1) % slides.length), 6000); });
   $("cap").textContent = list[0].caption;
   $("preview").style.display = "block";
-  setInterval(() => {
-    const imgs = $("frame").querySelectorAll("img"), dots = $("dots").querySelectorAll("span");
-    imgs[slide].classList.remove("on"); dots[slide].classList.remove("on");
-    slide = (slide + 1) % slides.length;
-    imgs[slide].classList.add("on"); dots[slide].classList.add("on");
-    $("cap").textContent = slides[slide].caption;
-  }, 6000);
+  rotator = setInterval(() => show((slide + 1) % slides.length), 6000);
 }
 async function poll() {
   try {
     const r = await (await fetch(`/api/${SID}`, { cache: "no-store" })).json();
-    if (r.state === "ready") { $("status").textContent = words[4]; drawSteps(5, ["Cloning", "Installing", "Building", "Starting", "Ready"]); location.href = `/s/${SID}`; return; }
+    if (r.state === "ready") { setStage(4); location.href = `/s/${SID}`; return; }
     if (r.state === "ended") { location.reload(); return; }
-    if (typeof r.elapsed === "number") elapsedBase = r.elapsed - Math.floor((Date.now() - start) / 1000);
-    if (r.stages && r.stage !== stage) { stage = r.stage; drawSteps(stage, r.stages); $("status").textContent = words[stage]; }
-    if (r.log !== undefined) $("log").textContent = r.log;
+    if (typeof r.elapsed === "number") base = r.elapsed - Math.floor((Date.now() - started) / 1000);
+    if (typeof r.stage === "number" && r.stage !== stage) setStage(r.stage);
+    if (r.log) $("log").textContent = r.log;
     if (r.previews) showSlides(r.previews);
-  } catch (e) { /* a missed poll is fine; try again */ }
+  } catch (e) { /* a missed poll is fine */ }
   setTimeout(poll, 1500);
 }
-drawSteps(0, ["Cloning", "Installing", "Building", "Starting", "Ready"]);
-nextTip(); setInterval(nextTip, 7000);
-tick(); setInterval(tick, 1000);
-poll();
+setStage(0); nextTip(); setInterval(nextTip, 8000); tick(); setInterval(tick, 1000); poll();
 </script>
 </body></html>
 """
@@ -470,7 +504,8 @@ class Handler(BaseHTTPRequestHandler):
             if state == "ready":
                 vnc = SESSION_URL.format(sid=sid, host=self.host(), port=s["port"], password=s["password"])
                 return self.send(303, "", headers={"Location": vnc})
-            return self.send(200, WAITING_PAGE.replace("{{REPO}}", html.escape(s["repo"]))
+            owner, name = s["repo"].split("/", 1)
+            return self.send(200, WAITING_PAGE.replace("{{OWNER}}", html.escape(owner)).replace("{{NAME}}", html.escape(name))
                              .replace("{{SID}}", sid).replace("{{MINUTES}}", str(TIMEOUT // 60)))
         return self.send(404, page("Not found", "<h1>Not found</h1>"))
 
