@@ -171,6 +171,19 @@ jobs:
           - fixture: web-static
             stack: web
             min_scenes: 3
+          - fixture: web-postgres
+            stack: web
+            min_scenes: 2
+            scenes: |
+              ## Guestbook in Postgres
+              wait 2
+              ## Sign it
+              fill #name Raian
+              click text=Sign
+              wait 2
+          - fixture: compose-app
+            stack: compose
+            min_scenes: 2
           - fixture: web-flask
             stack: web
             min_scenes: 3
