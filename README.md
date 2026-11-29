@@ -558,6 +558,12 @@ a reverse proxy.
 
 The demo block in your README gets a **▶ Run it live** link next to the MP4.
 
+**Sound.** VNC carries only the picture, so the session has its own sound path: a
+virtual sound card (PulseAudio) that the app plays into, streamed to the visitor's
+browser next to the picture. Visitors tap **🔈 Tap for sound**, since browsers only
+play sound after a tap. It works for apps that use PulseAudio or SDL, which covers
+iGraphics, pygame, raylib and SFML games.
+
 **Safety.** The launcher only starts repos on `LIVE_ALLOW`, so nobody can use your
 server to run their own code. A visitor gets the app's window and nothing else:
 there is no shell, and console programs only read a line. Each session gets:
