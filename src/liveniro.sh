@@ -105,6 +105,8 @@ if [ -n "$LN_BUILD" ]; then bash -euo pipefail -c "$LN_BUILD"; else stack_build;
 endgroup
 
 # 4. Start the virtual screen and the app
+# Live mode: a virtual sound card first, so the app finds it when it opens its audio.
+if [ "${LN_LIVE:-0}" = 1 ]; then live_audio_start; fi
 RUN_CMD="$LN_RUN"
 [ -n "$RUN_CMD" ] || RUN_CMD="$(stack_run_command)"
 [ -n "$RUN_CMD" ] || die "No run command. Set 'run:'."
