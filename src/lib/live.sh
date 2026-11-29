@@ -10,6 +10,27 @@ live_link() {
   printf ' · <a href="%s"><b>▶ Run it live</b></a>' "$url"
 }
 
+# live_audio_start : a PulseAudio server with a silent "speaker" the app can play into. Its sound
+# is captured and streamed by live_serve. Without PulseAudio the session simply has no sound.
+LIVE_AUDIO=0
+live_audio_start() {
+  [ "${LN_LIVE_AUDIO:-1}" = 1 ] || return 0
+  has_cmd pulseaudio || apt_install pulseaudio >/dev/null 2>&1 || true
+  has_cmd pulseaudio || { warn "No PulseAudio: this session has no sound"; return 0; }
+  export PULSE_RUNTIME_PATH="$LN_TMP/pulse" PULSE_SERVER="unix:$LN_TMP/pulse/native"
+  mkdir -p "$PULSE_RUNTIME_PATH"
+  pulseaudio --daemonize=yes --exit-idle-time=-1 --disallow-exit --disable-shm=yes -n \
+    --load="module-native-protocol-unix auth-anonymous=1 socket=$LN_TMP/pulse/native" \
+    --load="module-null-sink sink_name=live sink_properties=device.description=LiveNiro" \
+    --load="module-always-sink" >"$LN_TMP/pulse.log" 2>&1 || { warn "PulseAudio didn't start: no sound"; return 0; }
+  local _
+  for _ in $(seq 1 20); do pactl info >/dev/null 2>&1 && break; sleep 0.25; done
+  pactl set-default-sink live >/dev/null 2>&1 || true
+  export SDL_AUDIODRIVER=pulseaudio   # SDL and SDL_mixer games (iGraphics, pygame, raylib …)
+  LIVE_AUDIO=1
+  info "Sound: on (a virtual sound card, streamed to the visitor)"
+}
+
 # live_serve : stream the display until LN_LIVE_TIMEOUT runs out, reopening the app if it quits.
 live_serve() {
   local port="${LN_LIVE_PORT:-6080}" timeout="${LN_LIVE_TIMEOUT:-600}" web="" d vnc ws end
@@ -32,9 +53,26 @@ live_serve() {
   x11vnc -display "$DISPLAY" -rfbport 5900 -localhost -forever -shared -repeat "${auth[@]}" -quiet -noxdamage "${clip[@]}" \
     >"$LN_TMP/x11vnc.log" 2>&1 &
   vnc=$!
-  websockify --web "$web" "$port" localhost:5900 >"$LN_TMP/websockify.log" 2>&1 &
+  # One web server for everything: noVNC plus LiveNiro's player page (live.html), and two
+  # WebSocket channels chosen by token: the screen (VNC) and the sound (raw 16-bit PCM).
+  local site="$LN_TMP/web" snd=""
+  rm -rf "$site"; mkdir -p "$site"
+  cp -rs "$web/." "$site/" 2>/dev/null || cp -r "$web/." "$site/"
+  cp "$LN_HOME/live/live.html" "$site/live.html"
+  printf 'vnc: localhost:5900\naudio: localhost:5901\n' >"$LN_TMP/tokens"
+  if [ "$LIVE_AUDIO" = 1 ]; then
+    has_cmd socat || apt_install socat >/dev/null 2>&1 || true
+    # Each listener gets its own capture, started when it connects, so no stale sound piles up
+    # while nobody listens. 24 kHz mono 16-bit: clear enough for games, 48 KB/s.
+    socat TCP-LISTEN:5901,bind=127.0.0.1,reuseaddr,fork \
+      EXEC:"parec -d live.monitor --format=s16le --rate=24000 --channels=1 --latency-msec=40" \
+      >"$LN_TMP/audio.log" 2>&1 &
+    snd=$!
+  fi
+  websockify --web "$site" --token-plugin TokenFile --token-source "$LN_TMP/tokens" "$port" \
+    >"$LN_TMP/websockify.log" 2>&1 &
   ws=$!
-  info "Live at http://localhost:$port/vnc.html?autoconnect=1&resize=scale for ${timeout}s"
+  info "Live at http://localhost:$port/live.html?autoconnect=1&resize=scale for ${timeout}s"
   touch "$LN_TMP/live-ready"
 
   end=$((SECONDS + timeout))
@@ -49,4 +87,6 @@ live_serve() {
   done
   info "Live session over"
   kill "$vnc" "$ws" 2>/dev/null || true
+  [ -z "$snd" ] || kill "$snd" 2>/dev/null || true
+  [ "$LIVE_AUDIO" = 0 ] || pulseaudio --kill 2>/dev/null || true
 }
