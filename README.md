@@ -558,6 +558,11 @@ a reverse proxy.
 
 The demo block in your README gets a **▶ Run it live** link next to the MP4.
 
+**Smooth over slow connections.** A session's screen is TigerVNC's Xvnc, which pushes
+each frame as it changes instead of waiting for the browser to ask for it. Over a
+150 ms round trip (a home PC behind a tunnel, a phone on mobile data) that is 23 screen
+updates a second instead of 6.
+
 **Sound.** VNC carries only the picture, so the session has its own sound path: a
 virtual sound card (PulseAudio) that the app plays into, streamed to the visitor's
 browser next to the picture. Visitors tap **🔈 Tap for sound**, since browsers only
