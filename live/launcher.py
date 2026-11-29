@@ -134,8 +134,16 @@ def build_stage(log):
     return stage
 
 
-def start(repo, path):
-    """Start a session, or return (None, reason)."""
+PHONE_UA = re.compile(r"Mobi|Android|iPhone|iPad|iPod", re.I)
+
+
+def viewer_kind(user_agent):
+    """'phone' for phones and tablets, else 'desktop' (passed to the app as LN_VIEWER)."""
+    return "phone" if PHONE_UA.search(user_agent or "") else "desktop"
+
+
+def start(repo, path, viewer="desktop"):
+    """Start a session, or return (None, reason). viewer is "phone" or "desktop"."""
     with lock:
         if len(sessions) >= MAX_SESSIONS:
             return None, f"All {MAX_SESSIONS} live seats are in use. Try again in a few minutes."
@@ -161,6 +169,8 @@ def start(repo, path):
         "-v", f"liveniro-npm-{slug}:/root/.npm",
         "-e", f"LIVE_REPO={repo}", "-e", f"LN_LIVE_TIMEOUT={TIMEOUT}",
         "-e", f"LN_LIVE_PASSWORD={sessions[sid]['password']}",
+        # What the visitor is on, so an app can draw smaller for a phone on mobile data.
+        "-e", f"LN_VIEWER={viewer}",
     ]
     if path:
         args += ["-e", f"LIVE_PATH={path}"]
@@ -468,7 +478,7 @@ class Handler(BaseHTTPRequestHandler):
             if not allowed(repo):
                 return self.send(403, page("Not allowed", f"<h1>{html.escape(repo)} isn't on this launcher's list.</h1>"
                                            "<p class=dim>Its owner can run their own launcher; see LiveNiro's README.</p>"))
-            sid, reason = start(repo, path)
+            sid, reason = start(repo, path, viewer_kind(self.headers.get("User-Agent", "")))
             if not sid:
                 return self.send(503, page("Busy", f"<h1>Busy</h1><p>{html.escape(reason)}</p>", refresh=30))
             return self.send(303, "", headers={"Location": f"/s/{sid}"})
