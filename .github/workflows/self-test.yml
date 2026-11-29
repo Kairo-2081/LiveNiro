@@ -292,3 +292,55 @@ jobs:
               || { echo "Expected at least ${{ matrix.min_scenes }} scenes, got '${{ steps.demo.outputs.scenes }}'"; exit 1; }
           fi
           test -s "${{ steps.demo.outputs.gif }}"
+
+  # Run live: build the session image, start the real launcher, open a project through it, and
+  # check that the stream comes up behind a password and the allowlist turns other repos away.
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the session image
+        run: docker build -q -f live/Dockerfile -t liveniro-live .
+      - name: Start the launcher
+        run: |
+          LIVE_ALLOW="${{ github.repository }}" LIVE_IMAGE=liveniro-live LIVE_TIMEOUT=180 \
+            nohup python3 live/launcher.py >launcher.log 2>&1 &
+          for _ in $(seq 1 20); do curl -sf localhost:8080/healthz && break; sleep 1; done
+      - name: Other repos are refused
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' 'localhost:8080/run?repo=someone/else')" = 403
+      - name: Open the pygame fixture live
+        run: |
+          loc="$(curl -s -o /dev/null -w '%{redirect_url}' 'localhost:8080/run?repo=${{ github.repository }}&path=test/fixtures/pygame-bouncer')"
+          sid="${loc##*/}"; test -n "$sid"
+          echo "SID=$sid" >>"$GITHUB_ENV"
+          for _ in $(seq 1 180); do
+            state="$(curl -s "localhost:8080/api/$sid" | python3 -c 'import json,sys; print(json.load(sys.stdin)["state"])')"
+            echo "state: $state"
+            [ "$state" = ready ] && break
+            [ "$state" = ended ] && { docker logs "liveniro-live-$sid" || true; exit 1; }
+            sleep 5
+          done
+          test "$state" = ready
+          vnc="$(curl -s -o /dev/null -w '%{redirect_url}' "localhost:8080/s/$sid")"
+          echo "Visitors go to: ${vnc%%password=*}password=…"
+          curl -sf "${vnc%%\?*}" >/dev/null
+      - name: The stream needs the session's password
+        run: |
+          docker exec "liveniro-live-$SID" python3 -c '
+          import socket
+          s = socket.create_connection(("127.0.0.1", 5900)); s.recv(12); s.send(b"RFB 003.008\n")
+          n = s.recv(1)[0]; types = list(s.recv(n)); print("security types", types)
+          assert types == [2], "VNC must ask for a password"'
+      - name: Screenshot the session
+        run: |
+          docker exec "liveniro-live-$SID" bash -c 'ffmpeg -loglevel error -f x11grab -i :99 -frames:v 1 /tmp/live.png'
+          docker cp "liveniro-live-$SID:/tmp/live.png" live.png
+      - if: always()
+        run: docker logs "liveniro-live-${SID:-none}" 2>&1 | tail -40; tail -20 launcher.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-session
+          path: live.png
+          if-no-files-found: ignore

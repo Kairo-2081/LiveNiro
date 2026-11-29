@@ -42,6 +42,7 @@ LN_README="${LN_README-README.md}"   # empty means: leave the README alone
 
 LN_TMP="${RUNNER_TEMP:-/tmp}/liveniro"
 mkdir -p "$LN_TMP"
+rm -f "$LN_TMP/live-ready"   # set by live mode once the stream is up
 export LN_TMP
 
 # shellcheck source=lib/common.sh
@@ -54,6 +55,7 @@ source "$LN_HOME/lib/display.sh"
 source "$LN_HOME/lib/input.sh"
 source "$LN_HOME/lib/record.sh"
 source "$LN_HOME/lib/readme.sh"
+source "$LN_HOME/lib/live.sh"
 
 PROJECT_DIR="$(cd "$REPO_ROOT/$LN_PATH" && pwd)" || die "Project folder not found: $LN_PATH"
 OUT_DIR="$REPO_ROOT/$LN_OUTPUT_DIR"
@@ -121,7 +123,8 @@ fi
 # Driver mode (web apps): the app's own driver plays the script and marks scenes, so it needs
 # the script before it starts.
 if [ "${STACK_DRIVER:-0}" = 1 ]; then
-  if [ -n "$LN_SCENES" ]; then printf '%s' "$LN_SCENES" >"$LN_TMP/web-script.txt"; echo scenes >"$LN_TMP/web-script-kind"
+  if [ "${LN_LIVE:-0}" = 1 ]; then : >"$LN_TMP/web-script.txt"; echo live >"$LN_TMP/web-script-kind"
+  elif [ -n "$LN_SCENES" ]; then printf '%s' "$LN_SCENES" >"$LN_TMP/web-script.txt"; echo scenes >"$LN_TMP/web-script-kind"
   elif [ -n "$LN_ACTIONS" ]; then printf '%s' "$LN_ACTIONS" >"$LN_TMP/web-script.txt"; echo actions >"$LN_TMP/web-script-kind"
   else : >"$LN_TMP/web-script.txt"; echo auto >"$LN_TMP/web-script-kind"
   fi
@@ -159,7 +162,14 @@ launch_app || {
 sleep "$LN_WARMUP"
 # Re-read the geometry after warm-up: many apps resize once they finish loading.
 read -r WX WY WW WH < <(window_box "$WIN")
-export WIN WX WY
+export WIN WX WY WW WH
+
+# Live mode (the "Run live" launcher): hand the app to a visitor instead of recording it.
+if [ "${LN_LIVE:-0}" = 1 ]; then
+  [ "${STACK_DRIVER:-0}" = 1 ] && touch "$LN_TMP/web-go"
+  live_serve
+  exit 0
+fi
 
 # 5. Record, playing the input script at the same time
 RAW="$LN_TMP/raw.mp4"

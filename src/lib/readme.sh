@@ -13,7 +13,7 @@ update_readme() {
   block="<!-- liveniro:start -->
 <p align=\"center\">
   <a href=\"$rel_mp4\"><img src=\"$rel_gif\" alt=\"Live demo of this project, recorded by LiveNiro\" width=\"800\"></a>
-  <br><sub>Recorded automatically by <a href=\"https://github.com/Kairo-2081/LiveNiro\">LiveNiro</a> on every push · <a href=\"$rel_mp4\">watch the MP4</a></sub>
+  <br><sub>Recorded automatically by <a href=\"https://github.com/Kairo-2081/LiveNiro\">LiveNiro</a> on every push · <a href=\"$rel_mp4\">watch the MP4</a>$(live_link)</sub>
 </p>
 <!-- liveniro:end -->"
   tmp="$(mktemp)"
@@ -72,7 +72,7 @@ $row
 </table>
 <p align=\"center\">
   <a href=\"$rel_mp4\"><b>▶ Watch the full walkthrough</b></a> (MP4 · $(printf '%d:%02d' "$mins" "$secs") · chapters)
-  <br><sub>Recorded automatically by <a href=\"https://github.com/Kairo-2081/LiveNiro\">LiveNiro</a> on every push</sub>
+  <br><sub>Recorded automatically by <a href=\"https://github.com/Kairo-2081/LiveNiro\">LiveNiro</a> on every push$(live_link)</sub>
 </p>
 <!-- liveniro:end -->"
 

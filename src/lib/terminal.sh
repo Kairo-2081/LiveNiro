@@ -10,10 +10,19 @@ terminal_command() {
   {
     echo '#!/usr/bin/env bash'
     printf 'cd %q || exit 1\n' "$PROJECT_DIR"
-    printf '%s\n' "$cmd"
-    # shellcheck disable=SC2016  # expanded when the generated script runs
-    echo 'printf "\n\033[2m[program exited with code %s]\033[0m\n" "$?"'
-    echo 'sleep 3600'
+    if [ "${LN_LIVE:-0}" = 1 ]; then
+      # Live: let the visitor run it again. Only a line is read, so no shell is ever exposed.
+      echo 'while true; do'
+      printf '%s\n' "$cmd"
+      # shellcheck disable=SC2016  # expanded when the generated script runs
+      echo 'printf "\n\033[2m[program exited with code %s] Press Enter to run it again.\033[0m" "$?"; read -r _ || exit 0; clear'
+      echo 'done'
+    else
+      printf '%s\n' "$cmd"
+      # shellcheck disable=SC2016  # expanded when the generated script runs
+      echo 'printf "\n\033[2m[program exited with code %s]\033[0m\n" "$?"'
+      echo 'sleep 3600'
+    fi
   } >"$script"
   chmod +x "$script"
   # 100x30 characters at 15 px is about 1000x620: readable once scaled into a README GIF.
