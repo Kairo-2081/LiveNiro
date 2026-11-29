@@ -86,6 +86,9 @@ encode_tour() {
   while IFS=$'\t' read -r idx title start end; do
     # Clamp to the recording (ffmpeg started a moment before the clock, so ends can overshoot a little).
     end="$(awk -v e="$end" -v t="$total" 'BEGIN { printf "%.2f", (e > t ? t : e) }')"
+    # End a quarter second early: cutting exactly at the next scene's start caught that scene's
+    # first frame (the menu's GIF ended on the leaderboard), a flash at every loop of the GIF.
+    end="$(awk -v s="$start" -v e="$end" 'BEGIN { t = e - 0.25; printf "%.2f", (t - s >= 1 ? t : e) }')"
     len="$(awk -v s="$start" -v e="$end" 'BEGIN { printf "%.2f", e - s }')"
     if awk -v l="$len" 'BEGIN { exit !(l < 0.5) }'; then warn "Scene '$title' is shorter than half a second; skipped."; continue; fi
     base="$(printf '%s-%02d-%s' "$name" "$idx" "$(slugify "$title")")"
