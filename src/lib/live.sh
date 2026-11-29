@@ -27,7 +27,9 @@ live_serve() {
     x11vnc -storepasswd "$LN_LIVE_PASSWORD" "$LN_TMP/vncpass" >/dev/null 2>&1
     auth=(-rfbauth "$LN_TMP/vncpass")
   fi
-  x11vnc -display "$DISPLAY" -rfbport 5900 -localhost -forever -shared "${auth[@]}" -quiet -noxdamage "${clip[@]}" \
+  # -repeat: x11vnc turns key auto-repeat off by default, so holding an arrow key moved a game
+  # character one step only. With it on, a held key repeats as it does on a real keyboard.
+  x11vnc -display "$DISPLAY" -rfbport 5900 -localhost -forever -shared -repeat "${auth[@]}" -quiet -noxdamage "${clip[@]}" \
     >"$LN_TMP/x11vnc.log" 2>&1 &
   vnc=$!
   websockify --web "$web" "$port" localhost:5900 >"$LN_TMP/websockify.log" 2>&1 &
