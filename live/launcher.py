@@ -22,6 +22,15 @@ Standard library only. Configure with environment variables:
   LIVE_SESSION_URL   where visitors are sent once the app is up; {sid}, {host}, {port} and
                      {password} are filled in. The default serves it through this launcher.
   LIVE_SESSION_BIND  address session ports listen on (default 127.0.0.1; 0.0.0.0 exposes them)
+
+HTTPS without a reverse proxy of your own:
+
+  LIVE_DOMAIN        a domain pointing at this server, e.g. live.example.com. The launcher then
+                     starts Caddy (the caddy:2 image, ports 80 and 443) with live/Caddyfile, which
+                     gets and renews a Let's Encrypt certificate, and listens only on 127.0.0.1
+                     itself. "localhost" uses Caddy's own certificate authority, for testing.
+  LIVE_EMAIL         optional address Let's Encrypt writes to about expiring certificates
+  LIVE_BIND          address the launcher listens on (default 0.0.0.0, or 127.0.0.1 with LIVE_DOMAIN)
 """
 import html
 import http.cookies
@@ -42,7 +51,12 @@ from urllib.parse import parse_qs, urlparse
 ALLOW = [a.strip().lower() for a in os.environ.get("LIVE_ALLOW", "").split(",") if a.strip()]
 IMAGE = os.environ.get("LIVE_IMAGE", "ghcr.io/kairo-2081/liveniro-live:latest")
 PORT = int(os.environ.get("LIVE_PORT", "8080"))
-PUBLIC_HOST = os.environ.get("LIVE_PUBLIC_HOST", "")
+DOMAIN = os.environ.get("LIVE_DOMAIN", "").strip().lower()
+EMAIL = os.environ.get("LIVE_EMAIL", "").strip()
+BIND = os.environ.get("LIVE_BIND", "127.0.0.1" if DOMAIN else "0.0.0.0")
+PUBLIC_HOST = os.environ.get("LIVE_PUBLIC_HOST", DOMAIN)
+CADDY_IMAGE = os.environ.get("LIVE_CADDY_IMAGE", "caddy:2")
+CADDY = "liveniro-caddy"
 SESSION_BIND = os.environ.get("LIVE_SESSION_BIND", "127.0.0.1")
 LO, HI = (int(x) for x in os.environ.get("LIVE_PORTS", "6100-6119").split("-"))
 MAX_SESSIONS = int(os.environ.get("LIVE_MAX_SESSIONS", "3"))
@@ -537,6 +551,46 @@ class Handler(BaseHTTPRequestHandler):
         sys.stderr.write("[launcher] " + (fmt % args) + "\n")
 
 
+def caddyfile():
+    """live/Caddyfile, without the email line when LIVE_EMAIL isn't set (Caddy refuses an empty one)."""
+    here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Caddyfile")
+    with open(here) as f:
+        text = f.read()
+    if not EMAIL:
+        text = re.sub(r"\{\n\s*email \{\$LIVE_EMAIL\}\n\}\n", "", text)
+    return text
+
+
+def start_caddy():
+    """Serve the launcher over HTTPS on LIVE_DOMAIN: Caddy in a container, on the host's network."""
+    if not re.fullmatch(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*", DOMAIN):
+        sys.exit(f"LIVE_DOMAIN must be a host name like live.example.com, not {DOMAIN!r}")
+    state = os.path.join(os.path.expanduser("~"), ".cache", "liveniro")
+    os.makedirs(state, exist_ok=True)
+    path = os.path.join(state, "Caddyfile")
+    with open(path, "w") as f:
+        f.write(caddyfile())
+    docker("rm", "-f", CADDY, timeout=60)
+    r = docker("run", "-d", "--name", CADDY, "--restart", "unless-stopped", "--network", "host",
+               "-v", f"{path}:/etc/caddy/Caddyfile:ro",
+               "-v", "liveniro-caddy-data:/data", "-v", "liveniro-caddy-config:/config",
+               "-e", f"LIVE_DOMAIN={DOMAIN}", "-e", f"LIVE_PORT={PORT}", "-e", f"LIVE_EMAIL={EMAIL}",
+               CADDY_IMAGE, timeout=600)
+    if r.returncode != 0:
+        sys.exit("Couldn't start Caddy for HTTPS:\n" + (r.stderr or r.stdout).strip()
+                 + "\nPorts 80 and 443 must be free (stop any other web server) and Docker must run on Linux.")
+    time.sleep(2)
+    state_ = docker("inspect", "-f", "{{.State.Running}}", CADDY, timeout=30).stdout.strip()
+    if state_ != "true":
+        logs = docker("logs", "--tail", "15", CADDY, timeout=30)
+        sys.exit("Caddy stopped right after starting:\n" + (logs.stdout + logs.stderr).strip())
+    if DOMAIN == "localhost":
+        print("[launcher] HTTPS: https://localhost, with Caddy's own test certificate", file=sys.stderr)
+    else:
+        print(f"[launcher] HTTPS: https://{DOMAIN} (Caddy gets the certificate on the first visit;"
+              f" DNS for {DOMAIN} must point here and ports 80 and 443 must be open)", file=sys.stderr)
+
+
 def main():
     if not ALLOW:
         sys.exit("LIVE_ALLOW is required: the repos this launcher may run, e.g. LIVE_ALLOW=your-name/*")
@@ -544,9 +598,11 @@ def main():
     left = docker("ps", "-aq", "--filter", "label=liveniro.live=1").stdout.split()
     if left:
         docker("rm", "-f", *left)
+    if DOMAIN:
+        start_caddy()
     threading.Thread(target=reaper, daemon=True).start()
-    print(f"[launcher] Listening on :{PORT}; allowed: {', '.join(ALLOW)}; {MAX_SESSIONS} seats", file=sys.stderr)
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
+    print(f"[launcher] Listening on {BIND}:{PORT}; allowed: {', '.join(ALLOW)}; {MAX_SESSIONS} seats", file=sys.stderr)
+    ThreadingHTTPServer((BIND, PORT), Handler).serve_forever()
 
 
 if __name__ == "__main__":

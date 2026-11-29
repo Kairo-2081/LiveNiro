@@ -558,10 +558,17 @@ a reverse proxy.
    LIVE_ALLOW="your-name/*" python3 launcher.py
    ```
 
-2. Make port `8080` reachable: open it on a server, or on a home PC publish it
-   with a tunnel. [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) is free
-   and gives a fixed HTTPS address with no router setup:
-   `tailscale funnel --bg 8080` → `https://your-pc.your-tailnet.ts.net`.
+2. Give it an HTTPS address, one of two ways:
+   - **On a server with a domain:** point the domain at the server and add
+     `LIVE_DOMAIN=live.example.com` to the command above. The launcher starts
+     [Caddy](https://caddyserver.com) on ports 80 and 443 with the bundled
+     [`live/Caddyfile`](./live/Caddyfile): it gets a Let's Encrypt certificate on the
+     first visit and renews it, sends plain HTTP to HTTPS, and the launcher itself
+     listens only on `127.0.0.1`. No reverse proxy to set up.
+   - **On a home PC:** publish port `8080` with a tunnel instead.
+     [Tailscale Funnel](https://tailscale.com/kb/1223/funnel) is free and gives a fixed
+     HTTPS address with no router setup:
+     `tailscale funnel --bg 8080` → `https://your-pc.your-tailnet.ts.net`.
 3. Add the link to your workflow:
 
    ```yaml
@@ -611,6 +618,9 @@ there is no shell, and console programs only read a line. Each session gets:
 | `LIVE_BUILD_TIMEOUT` | `900` | Seconds a session may spend building |
 | `LIVE_CPUS` / `LIVE_MEMORY` | `2` / `4g` | Limits per session |
 | `LIVE_PORTS` | `6100-6119` | Local ports for sessions; only the launcher talks to them |
+| `LIVE_DOMAIN` | *(none)* | Serve HTTPS on this domain through the bundled Caddy (Linux server; ports 80 and 443). `localhost` uses Caddy's own test certificate |
+| `LIVE_EMAIL` | *(none)* | Optional address for Let's Encrypt's expiry notices |
+| `LIVE_BIND` | `0.0.0.0` | Address the launcher listens on; `127.0.0.1` when `LIVE_DOMAIN` is set |
 | `LIVE_SESSION_BIND` | `127.0.0.1` | Where session ports listen; `0.0.0.0` exposes them directly |
 | `LIVE_SESSION_URL` | through the launcher | Where visitors are sent once the app is up, if you serve noVNC some other way |
 | `LIVE_IMAGE` | `ghcr.io/kairo-2081/liveniro-live:latest` | The session image (`live/Dockerfile`) |
@@ -842,11 +852,11 @@ one version.
 - [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
 - [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
 - [x] **v0.6.0** · Run live: a self-hosted launcher streams the app to visitors with noVNC (allowlist, seat and time limits, per-session passwords and containers)
+- [x] **Next** · Run live with HTTPS out of the box: `LIVE_DOMAIN` starts the bundled Caddy config, with Let's Encrypt certificates
 - [x] **Next** · Tauri 2, Flutter desktop and Kotlin Compose Multiplatform stacks
 
 Next, and open to contributions:
 
-- [ ] Run live with HTTPS out of the box (a bundled Caddy config), instead of bringing your own reverse proxy
 - [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
 ### Contributing a stack
