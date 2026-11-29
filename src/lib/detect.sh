@@ -17,6 +17,12 @@ detect_stack() {
 
   # 1. Frameworks with an unmistakable marker file.
   if [ -n "$(find_files "$dir" 2 iGraphics.h | head -1)" ]; then echo igraphics; return; fi
+  # Flutter, Tauri and Compose Multiplatform before the generic Node, Rust and Gradle rules they'd also match.
+  if [ -f "$dir/pubspec.yaml" ] && grep -qE '^\s+sdk:\s*flutter' "$dir/pubspec.yaml"; then echo flutter; return; fi
+  if [ -n "$(find_files "$dir" 3 tauri.conf.json tauri.conf.json5 | head -1)" ]; then echo tauri; return; fi
+  if find_files "$dir" 3 build.gradle.kts build.gradle | xargs -r grep -lE 'compose\.desktop|org\.jetbrains\.compose\.desktop' 2>/dev/null | head -1 | grep -q .; then
+    echo kotlin; return
+  fi
   for f in build.gradle build.gradle.kts pom.xml; do
     if [ -f "$dir/$f" ] && grep -qiE 'openjfx|javafx' "$dir/$f"; then echo javafx; return; fi
   done

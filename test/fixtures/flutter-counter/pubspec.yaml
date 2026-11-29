@@ -1,0 +1,14 @@
+name: flutter_counter
+description: LiveNiro test fixture, a Flutter desktop app with no linux/ folder of its own.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

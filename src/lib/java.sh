@@ -7,11 +7,12 @@ java_version() {
   local v=""
   for f in build.gradle.kts build.gradle; do
     [ -f "$f" ] || continue
-    v="$(grep -oE 'JavaLanguageVersion\.of\(\s*[0-9]+' "$f" | grep -oE '[0-9]+$' | head -1)"
-    [ -n "$v" ] || v="$(grep -oE '(source|target)Compatibility\s*=\s*(JavaVersion\.VERSION_)?["'"'"']?[0-9]+' "$f" | grep -oE '[0-9]+$' | head -1)"
+    # "|| true": a build file that names no version is normal, not an error.
+    v="$(grep -oE 'JavaLanguageVersion\.of\(\s*[0-9]+|jvmToolchain\(\s*[0-9]+' "$f" | grep -oE '[0-9]+$' | head -1 || true)"
+    [ -n "$v" ] || v="$(grep -oE '(source|target)Compatibility\s*=\s*(JavaVersion\.VERSION_)?["'"'"']?[0-9]+' "$f" | grep -oE '[0-9]+$' | head -1 || true)"
   done
   if [ -z "$v" ] && [ -f pom.xml ]; then
-    v="$(grep -oE '<(maven\.compiler\.(release|source)|release)>[0-9]+' pom.xml | grep -oE '[0-9]+$' | head -1)"
+    v="$(grep -oE '<(maven\.compiler\.(release|source)|release)>[0-9]+' pom.xml | grep -oE '[0-9]+$' | head -1 || true)"
   fi
   echo "${v:-21}"
 }
