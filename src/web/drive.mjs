@@ -161,6 +161,12 @@ await sleep(1.2);
 while (!fs.existsSync(path.join(TMP, "web-go"))) await sleep(0.1);
 
 const lines = script.split("\n");
+if (kind === "live") {
+  // Run live: the visitor drives the page through noVNC; keep the browser open until stopped.
+  log("live: the page is the visitor's now");
+  await new Promise(() => {});
+}
+
 if (kind === "auto") {
   const pages = await discover(page);
   log(`auto tour: home + ${pages.length} linked page(s)`);
