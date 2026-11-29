@@ -1,0 +1,16 @@
+# HTTPS for the Run live launcher, with certificates from Let's Encrypt that renew themselves.
+#
+# You don't edit or run this yourself: set LIVE_DOMAIN and the launcher starts Caddy with it.
+#   LIVE_DOMAIN=live.example.com LIVE_ALLOW="your-name/*" python3 launcher.py
+#
+# Caddy answers on ports 80 and 443 and passes everything, the noVNC stream included, to the
+# launcher on 127.0.0.1. LIVE_DOMAIN=localhost serves https://localhost with Caddy's own
+# certificate authority, for trying it out. The email line is left out when LIVE_EMAIL isn't set.
+{
+	email {$LIVE_EMAIL}
+}
+
+{$LIVE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:{$LIVE_PORT}
+}
