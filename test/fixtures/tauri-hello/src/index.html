@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><title>LiveNiro Tauri Notes</title><style>
+body{margin:0;font-family:"DejaVu Sans",sans-serif;background:#10232b;color:#eef7f6;padding:28px}
+h1{margin:0 0 14px;font-size:26px}input{width:100%;background:#173540;color:#fff;border:1px solid #255361;border-radius:10px;padding:12px;font-size:16px;box-sizing:border-box}
+li{background:#173540;border-radius:8px;padding:10px 14px;margin-top:8px;list-style:none}ul{padding:0}p{color:#8fb7b2}
+</style></head><body><h1>Tauri notes</h1><p>A web frontend in a native window, with a Rust core.</p>
+<input id="note" placeholder="Write a note and press Enter" autofocus><ul id="list"><li>Tauri runs on Linux runners too</li></ul>
+<script>
+const note = document.getElementById("note");
+note.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !note.value.trim()) return;
+  const li = document.createElement("li"); li.textContent = note.value.trim();
+  document.getElementById("list").prepend(li); note.value = "";
+});
+note.focus();
+</script></body></html>
