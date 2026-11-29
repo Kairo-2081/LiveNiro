@@ -10,6 +10,29 @@ live_link() {
   printf ' · <a href="%s"><b>▶ Run it live</b></a>' "$url"
 }
 
+# live_have_xvnc : whether TigerVNC's Xvnc can be used (installing it if needed).
+live_have_xvnc() {
+  has_cmd Xvnc || apt_install tigervnc-standalone-server tigervnc-tools >/dev/null 2>&1 || true
+  has_cmd Xvnc
+}
+
+# live_fit_screen : with Xvnc, put the app's window in the corner and make the screen exactly its
+# size, so visitors see the app and nothing around it (what x11vnc's -clip did).
+live_fit_screen() {
+  [ "${LIVE_XVNC:-0}" = 1 ] && [ -n "${WIN:-}" ] || return 0
+  local box w h out mode
+  box="$(window_box "$WIN")" || return 0
+  read -r _ _ w h <<<"$box"
+  [ "${w:-0}" -ge 200 ] && [ "${h:-0}" -ge 150 ] || return 0
+  xdotool windowmove "$WIN" 0 0 2>/dev/null || true
+  has_cmd xrandr || apt_install x11-xserver-utils >/dev/null 2>&1 || return 0
+  out="$(xrandr 2>/dev/null | awk '/ connected/ {print $1; exit}')"
+  mode="${w}x${h}"
+  xrandr --newmode "$mode" 0 "$w" 0 0 0 "$h" 0 0 0 >/dev/null 2>&1 || true
+  xrandr --addmode "$out" "$mode" >/dev/null 2>&1 || true
+  xrandr --output "$out" --mode "$mode" >/dev/null 2>&1 || warn "Couldn't fit the screen to the window"
+}
+
 # live_audio_start : a PulseAudio server with a silent "speaker" the app can play into. Its sound
 # is captured and streamed by live_serve. Without PulseAudio the session simply has no sound.
 LIVE_AUDIO=0
@@ -33,26 +56,30 @@ live_audio_start() {
 
 # live_serve : stream the display until LN_LIVE_TIMEOUT runs out, reopening the app if it quits.
 live_serve() {
-  local port="${LN_LIVE_PORT:-6080}" timeout="${LN_LIVE_TIMEOUT:-600}" web="" d vnc ws end
+  local port="${LN_LIVE_PORT:-6080}" timeout="${LN_LIVE_TIMEOUT:-600}" web="" d ws end
   has_cmd x11vnc || apt_install x11vnc >/dev/null
   has_cmd websockify || apt_install websockify >/dev/null
   for d in /usr/share/novnc /usr/share/webapps/novnc; do [ -f "$d/vnc.html" ] && { web="$d"; break; }; done
   [ -n "$web" ] || { apt_install novnc >/dev/null; web=/usr/share/novnc; }
 
-  # Show only the app's window (dialogs open over it), not the empty screen around it.
-  local clip=()
-  [ "${LN_LIVE_CLIP:-1}" = 1 ] && [ -n "${WW:-}" ] && clip=(-clip "${WW}x${WH}+${WX}+${WY}")
-  # A per-session password from the launcher keeps port scanners out of someone else's session.
-  local auth=(-nopw)
-  if [ -n "${LN_LIVE_PASSWORD:-}" ]; then
-    x11vnc -storepasswd "$LN_LIVE_PASSWORD" "$LN_TMP/vncpass" >/dev/null 2>&1
-    auth=(-rfbauth "$LN_TMP/vncpass")
+  local clip=() vnc=""
+  if [ "${LIVE_XVNC:-0}" = 1 ]; then
+    live_fit_screen   # Xvnc already serves the screen on 5900, behind the session password
+  else
+    # Show only the app's window (dialogs open over it), not the empty screen around it.
+    [ "${LN_LIVE_CLIP:-1}" = 1 ] && [ -n "${WW:-}" ] && clip=(-clip "${WW}x${WH}+${WX}+${WY}")
+    # A per-session password from the launcher keeps port scanners out of someone else's session.
+    local auth=(-nopw)
+    if [ -n "${LN_LIVE_PASSWORD:-}" ]; then
+      x11vnc -storepasswd "$LN_LIVE_PASSWORD" "$LN_TMP/vncpass" >/dev/null 2>&1
+      auth=(-rfbauth "$LN_TMP/vncpass")
+    fi
+    # -repeat: x11vnc turns key auto-repeat off by default, so holding an arrow key moved a game
+    # character one step only. With it on, a held key repeats as it does on a real keyboard.
+    x11vnc -display "$DISPLAY" -rfbport 5900 -localhost -forever -shared -repeat "${auth[@]}" -quiet -noxdamage "${clip[@]}" \
+      >"$LN_TMP/x11vnc.log" 2>&1 &
+    vnc=$!
   fi
-  # -repeat: x11vnc turns key auto-repeat off by default, so holding an arrow key moved a game
-  # character one step only. With it on, a held key repeats as it does on a real keyboard.
-  x11vnc -display "$DISPLAY" -rfbport 5900 -localhost -forever -shared -repeat "${auth[@]}" -quiet -noxdamage "${clip[@]}" \
-    >"$LN_TMP/x11vnc.log" 2>&1 &
-  vnc=$!
   # One web server for everything: noVNC plus LiveNiro's player page (live.html), and two
   # WebSocket channels chosen by token: the screen (VNC) and the sound (raw 16-bit PCM).
   local site="$LN_TMP/web" snd=""
@@ -81,12 +108,14 @@ live_serve() {
       info "The app closed; opening it again"
       [ "${STACK_DRIVER:-0}" = 1 ] && rm -f "$LN_TMP/web-go"
       launch_app || { tail -n 20 "$APP_LOG" >&2; break; }
+      live_fit_screen
       [ "${STACK_DRIVER:-0}" = 1 ] && touch "$LN_TMP/web-go"
     fi
     sleep 1
   done
   info "Live session over"
-  kill "$vnc" "$ws" 2>/dev/null || true
+  [ -z "$vnc" ] || kill "$vnc" 2>/dev/null || true
+  kill "$ws" 2>/dev/null || true
   [ -z "$snd" ] || kill "$snd" 2>/dev/null || true
   [ "$LIVE_AUDIO" = 0 ] || pulseaudio --kill 2>/dev/null || true
 }
