@@ -68,11 +68,11 @@ if [ "$stack" = "auto" ]; then
   if [ -z "$stack" ]; then
     if [ -n "$LN_RUN" ]; then stack="custom"; else
       warn "$(explain_detection "$PROJECT_DIR")"
-      die "Could not tell how to run this project. Set 'run:' (plus 'setup:' and 'build:' if needed) and LiveNiro records whatever window it opens; add 'terminal: true' for a console program. Detected automatically: iGraphics, JavaFX, Java Swing/AWT and console Java; pygame, tkinter, Qt, pyglet and console Python; C/C++ (CMake, Make, qmake, sources); Rust; Go; .NET; Electron; Godot; and web apps (Node, Django, Flask, FastAPI, Streamlit, Spring Boot, PHP, static sites)."
+      die "Could not tell how to run this project. Set 'run:' (plus 'setup:' and 'build:' if needed) and LiveNiro records whatever window it opens; add 'terminal: true' for a console program. Detected automatically: iGraphics, JavaFX, Java Swing/AWT and console Java; pygame, tkinter, Qt, pyglet and console Python; C/C++ (CMake, Make, qmake, sources); Rust; Go; .NET; Electron; Tauri; Flutter desktop; Kotlin Compose Multiplatform; Godot; and web apps (Node, Django, Flask, FastAPI, Streamlit, Spring Boot, PHP, static sites)."
     fi
   fi
 fi
-[ -f "$LN_HOME/stacks/$stack.sh" ] || die "Unknown stack '$stack'. Supported: auto, igraphics, javafx, java, pygame, python, cpp, rust, go, dotnet, electron, godot, web, compose, custom."
+[ -f "$LN_HOME/stacks/$stack.sh" ] || die "Unknown stack '$stack'. Supported: auto, igraphics, javafx, java, pygame, python, cpp, rust, go, dotnet, electron, tauri, flutter, kotlin, godot, web, compose, custom."
 info "Stack: $stack"
 set_output stack "$stack"
 # shellcheck disable=SC1090

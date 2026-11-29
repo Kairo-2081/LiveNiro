@@ -264,6 +264,29 @@ jobs:
               key Tab
               key Return
               wait 1.5
+          - fixture: tauri-hello
+            stack: tauri
+            actions: |
+              wait 1
+              type Tauri works on CI
+              key Return
+              wait 1.5
+          - fixture: flutter-counter
+            stack: flutter
+            actions: |
+              wait 1.5
+              key Up
+              key Up
+              key Up
+              wait 1.5
+          - fixture: kotlin-compose
+            stack: kotlin
+            actions: |
+              wait 1.5
+              key Up
+              key Up
+              key Up
+              wait 1.5
           - fixture: godot-4
             stack: godot
             actions: |
