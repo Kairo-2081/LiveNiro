@@ -98,6 +98,10 @@ web_node_setup() {
     *) WEB_PORTS="3000" ;;
   esac
   WEB_SERVER="BROWSER=none PORT=${WEB_PORTS%% *} $WEB_SERVER"
+  # Prisma apps need their schema in the database before they can serve a page.
+  if [ -f prisma/schema.prisma ] && [ -n "${DATABASE_URL:-}" ]; then
+    WEB_SERVER="(npx prisma migrate deploy || npx prisma db push --skip-generate) >/dev/null 2>&1; $WEB_SERVER"
+  fi
 }
 
 # The driver: Node + playwright-core (no browser download: it drives the runner's Chrome).
@@ -159,7 +163,10 @@ stack_setup() {
       retry_network composer install --no-interaction --no-progress -q
       [ -f .env ] || cp .env.example .env 2>/dev/null || true
       touch "$LN_TMP/laravel.sqlite"
-      WEB_SERVER="export DB_CONNECTION=sqlite DB_DATABASE=$LN_TMP/laravel.sqlite; php artisan key:generate --force >/dev/null; php artisan migrate --force >/dev/null 2>&1; exec php artisan serve --host 127.0.0.1 --port 8000"
+      # SQLite unless a database service was started (it exports DB_CONNECTION).
+      local db=""
+      [ -n "${DB_CONNECTION:-}" ] || db="export DB_CONNECTION=sqlite DB_DATABASE=$LN_TMP/laravel.sqlite; "
+      WEB_SERVER="${db}php artisan key:generate --force >/dev/null; php artisan migrate --force >/dev/null 2>&1; exec php artisan serve --host 127.0.0.1 --port 8000"
       WEB_PORTS=8000 ;;
     php)
       has_cmd php || apt_install php-cli php-sqlite3 php-mbstring

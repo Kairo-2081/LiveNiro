@@ -58,6 +58,9 @@ inputs:
   web-path:
     description: For web apps, the path to open first, e.g. /dashboard.
     default: "/"
+  services:
+    description: "Databases and caches to start for a web app: auto (read from docker-compose.yml and the dependencies), none, or a list such as postgres,redis or mysql:8.0. Supported: postgres, mysql, mariadb, mongodb, redis."
+    default: auto
   screen:
     description: Virtual screen size, WIDTHxHEIGHT.
     default: "1600x900"
@@ -153,6 +156,7 @@ runs:
         LN_TERMINAL: ${{ inputs.terminal }}
         LN_WEB_PAGES: ${{ inputs.web-pages }}
         LN_WEB_PATH: ${{ inputs.web-path }}
+        LN_SERVICES: ${{ inputs.services }}
         LN_SCREEN: ${{ inputs.screen }}
         LN_FPS: ${{ inputs.fps }}
         LN_GIF_WIDTH: ${{ inputs.gif-width }}
