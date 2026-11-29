@@ -117,7 +117,9 @@ encode_tour() {
     if [ -n "$font" ]; then
       draw+="${draw:+,}drawtext=fontfile=${font}:textfile=${LN_TMP}/title-${idx}.txt:fontsize=h/20:fontcolor=white"
       # shellcheck disable=SC2089  # the quotes are for ffmpeg's filter parser, not the shell
-      draw+=":box=1:boxcolor=black@0.6:boxborderw=14:x=24:y=h-text_h-28:enable='between(t,${at},${at}+2.5)'"
+      # Shown for 2.5 s, or until the scene ends if it is shorter: a short scene's card used to
+      # overlap the next one's ("3 · Dashboard" drawn over "2 · Join the demo").
+      draw+=":box=1:boxcolor=black@0.6:boxborderw=14:x=24:y=h-text_h-28:enable='between(t,${at},$(awk -v a="$at" -v n="$next" 'BEGIN { e = a + 2.5; if (e > n - 0.05) e = n - 0.05; printf "%.3f", e }'))'"
     fi
     at="$next"
   done <"$scenes"

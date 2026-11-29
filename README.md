@@ -94,7 +94,7 @@ Real projects, recorded by the same action you'd add to yours.
 
 <img src="./docs/media/bounce-classic.gif" alt="Bounce Classic gameplay recorded by LiveNiro" width="100%" />
 
-Menu → click **New Game** → run and jump.
+Menu → **New Game** → roll and jump through level 1 into level 2.
 [Repo](https://github.com/Kairo-2081/Bounce-Classic) · [workflow](https://github.com/Kairo-2081/Bounce-Classic/blob/main/.github/workflows/liveniro.yml)
 
 </td>
@@ -102,9 +102,9 @@ Menu → click **New Game** → run and jump.
 
 **BookVerse** · Java 21 · JavaFX / Gradle
 
-<img src="./docs/media/bookverse-javafx.gif" alt="BookVerse library manager recorded by LiveNiro: the welcome screen, the login dialog, then the dashboard" width="100%" />
+<img src="./docs/media/bookverse-javafx.gif" alt="BookVerse library manager recorded by LiveNiro: the welcome screen, Join Demo, then the dashboard, inventory and members" width="100%" />
 
-Welcome screen → login dialog → dashboard.
+Welcome screen → **Join Demo** → dashboard → inventory → members.
 [Repo](https://github.com/Kairo-2081/LibraryManager) · [workflow](https://github.com/Kairo-2081/LibraryManager/blob/master/.github/workflows/liveniro.yml)
 
 </td>
@@ -524,9 +524,20 @@ program, with no install and nothing to download.
 ```
 README  ▶ Run it live ──▶  your launcher ──▶ one container per visitor
                             allowlist         clone, build, run (same settings as your workflow)
-                            seat limit        x11vnc ──▶ noVNC in the visitor's browser
+                            seat limit        Xvnc ──▶ noVNC in the visitor's browser
                             time limit        removed when the time is up
 ```
+
+While the project builds, the visitor watches a waiting page: the build's real progress,
+and the project's own LiveNiro tour playing under "What's inside". It opens the app by
+itself when it's ready.
+
+<p align="center"><img src="./docs/media/run-live-waiting.png" alt="The Run live waiting page: the project name, a ball rolling along the build steps, the elapsed time, and the project's tour playing" width="560" /></p>
+
+Try it on [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) (a game, with sound and
+touch controls) or [BookVerse](https://github.com/Kairo-2081/LibraryManager) (a JavaFX app; click
+**Join Demo**): their READMEs have a **▶ Run it live** button. It runs on the author's own PC,
+so it's online only when that PC is.
 
 It runs on a machine you control: a small server, or your own PC. Running
 strangers' builds is not something a free shared service can do safely, so you
