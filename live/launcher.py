@@ -91,6 +91,49 @@ def free_port():
     return next((p for p in range(LO, HI + 1) if p not in used), None)
 
 
+# ---- The waiting page's extras: the repo's LiveNiro tour GIFs, and build stages from the log ----
+
+previews = {}   # repo -> (time fetched, [(url, caption), ...])
+
+
+def fetch_previews(repo):
+    """The repo's LiveNiro tour GIFs (.liveniro/*.gif), to show while the visitor waits."""
+    hit = previews.get(repo.lower())
+    if hit and time.time() - hit[0] < 3600:
+        return
+    found = []
+    try:
+        req = urllib.request.Request(f"https://api.github.com/repos/{repo}/contents/.liveniro",
+                                     headers={"User-Agent": "liveniro-launcher", "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            for item in json.load(r):
+                name = item.get("name", "")
+                if name.endswith(".gif") and item.get("download_url"):
+                    words = re.sub(r"^.*?-\d+-", "", name[:-4]).replace("-", " ")
+                    found.append((item["download_url"], words[:1].upper() + words[1:]))
+    except (OSError, ValueError):
+        pass
+    previews[repo.lower()] = (time.time(), sorted(found))
+
+
+STAGES = ["Cloning", "Installing", "Building", "Starting", "Ready"]
+
+
+def build_stage(log):
+    """Which step the session is on, read from what LiveNiro printed."""
+    stage = 0
+    for line in log.splitlines():
+        if "Installing" in line or "Fetching the package lists" in line or "== Set up" in line:
+            stage = max(stage, 1)
+        if "== Build" in line:
+            stage = max(stage, 2)
+        if "Virtual screen" in line or "Running:" in line or "Sound:" in line:
+            stage = max(stage, 3)
+        if "Live at" in line:
+            stage = max(stage, 4)
+    return stage
+
+
 def start(repo, path):
     """Start a session, or return (None, reason)."""
     with lock:
@@ -127,6 +170,7 @@ def start(repo, path):
             sessions.pop(sid, None)
         print(r.stderr, file=sys.stderr)
         return None, "The session could not be started."
+    threading.Thread(target=fetch_previews, args=(repo,), daemon=True).start()
     return sid, None
 
 
@@ -166,6 +210,137 @@ def page(title, body, refresh=None):
 h1{{font-size:28px}}a{{color:#f472b6}}code,pre{{background:#1c1633;border-radius:6px;padding:2px 6px}}
 pre{{padding:12px;white-space:pre-wrap;color:#c4b5fd;max-height:40vh;overflow:auto}}.dim{{color:#a5a0c0}}</style>
 </head><body>{body}</body></html>"""
+
+
+WAITING_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starting {{REPO}} · LiveNiro</title>
+<style>
+  :root { --bg:#0d0a1a; --card:#1a1530; --ink:#ede9fe; --dim:#a5a0c0; --pink:#f472b6; --violet:#8b5cf6; --teal:#2dd4bf; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background: radial-gradient(1200px 600px at 80% -10%, #2a1650 0%, var(--bg) 60%); color:var(--ink);
+         font-family: system-ui, -apple-system, "Segoe UI", sans-serif; display:flex; justify-content:center; }
+  main { width:min(960px, 100%); padding: 6vh 22px 40px; }
+  .eyebrow { color:var(--pink); font-weight:700; letter-spacing:.12em; font-size:13px; text-transform:uppercase; }
+  h1 { font-size: clamp(26px, 4vw, 40px); margin:6px 0 4px; overflow-wrap:anywhere; }
+  .sub { color:var(--dim); margin:0 0 26px; }
+  .stage-wrap { display:grid; grid-template-columns: 140px 1fr; gap:26px; align-items:center; background:var(--card);
+                border-radius:22px; padding:22px 26px; box-shadow:0 20px 60px #0007; }
+  .ballbox { position:relative; height:120px; }
+  .ball { position:absolute; left:50%; width:42px; height:42px; margin-left:-21px; border-radius:50%;
+          background: radial-gradient(circle at 32% 30%, #ffb4dc, var(--pink) 45%, #b8327a);
+          animation: bounce 0.9s cubic-bezier(.5,0,.5,1) infinite; }
+  .shadow { position:absolute; left:50%; bottom:4px; width:46px; height:10px; margin-left:-23px; border-radius:50%;
+            background:#0008; animation: shadow 0.9s cubic-bezier(.5,0,.5,1) infinite; }
+  @keyframes bounce { 0%,100% { top:0; transform:scale(1,1); } 45% { transform:scale(.95,1.06); }
+                      88% { top:72px; transform:scale(1.14,.86); } }
+  @keyframes shadow { 0%,100% { transform:scale(.45); opacity:.35; } 88% { transform:scale(1); opacity:.8; } }
+  .steps { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+  .step { flex:1; min-width:84px; font-size:13px; color:var(--dim); }
+  .step i { display:block; height:6px; border-radius:6px; background:#2b2547; margin-bottom:7px; overflow:hidden; position:relative; }
+  .step.done i { background:var(--teal); }
+  .step.now i::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent, var(--pink), transparent);
+                       animation: sweep 1.2s linear infinite; }
+  .step.now { color:var(--ink); font-weight:700; }
+  .step.done { color:var(--teal); }
+  @keyframes sweep { from { transform:translateX(-100%); } to { transform:translateX(100%); } }
+  .status { font-size:20px; font-weight:700; margin:0; }
+  .timer { color:var(--dim); font-variant-numeric: tabular-nums; margin-top:4px; }
+  .tip { margin-top:14px; color:#c4b5fd; min-height:1.4em; transition:opacity .4s; }
+  .preview { margin-top:22px; background:var(--card); border-radius:22px; overflow:hidden; box-shadow:0 20px 60px #0007; display:none; }
+  .preview .head { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; color:var(--dim); font-size:14px; }
+  .preview .head b { color:var(--ink); font-size:16px; }
+  .preview .frame { position:relative; aspect-ratio:16/9; background:#000; }
+  .preview img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0; transition:opacity .8s; }
+  .preview img.on { opacity:1; }
+  .dots { display:flex; gap:6px; }
+  .dots span { width:8px; height:8px; border-radius:50%; background:#3b335e; }
+  .dots span.on { background:var(--pink); }
+  details { margin-top:18px; color:var(--dim); }
+  summary { cursor:pointer; }
+  pre { background:#120e22; border-radius:12px; padding:14px; white-space:pre-wrap; color:#c4b5fd; font-size:12.5px; max-height:34vh; overflow:auto; }
+  @media (max-width:560px) { .stage-wrap { grid-template-columns:1fr; } .ballbox { height:100px; } }
+  @media (prefers-reduced-motion: reduce) { .ball, .shadow, .step.now i::after { animation:none; } }
+</style></head>
+<body><main>
+  <div class="eyebrow">▶ Run live · LiveNiro</div>
+  <h1>Starting {{REPO}}</h1>
+  <p class="sub">The real project is being built just for you. This page opens it by itself; you'll get {{MINUTES}} minutes with it.</p>
+  <section class="stage-wrap">
+    <div class="ballbox"><div class="ball"></div><div class="shadow"></div></div>
+    <div>
+      <div class="steps" id="steps"></div>
+      <p class="status" id="status">Getting ready…</p>
+      <div class="timer" id="timer">0:00</div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </section>
+  <section class="preview" id="preview">
+    <div class="head"><span>While you wait · <b id="cap"></b></span><div class="dots" id="dots"></div></div>
+    <div class="frame" id="frame"></div>
+  </section>
+  <details><summary>Show build log</summary><pre id="log"></pre></details>
+</main>
+<script>
+"use strict";
+const SID = "{{SID}}";
+const words = ["Fetching the code", "Installing what it needs", "Compiling", "Opening it on a virtual screen", "Ready! Opening it…"];
+const tips = [
+  "Tip: tap 🔈 Tap for sound once it opens; browsers only play sound after a tap.",
+  "Tip: on a phone, tap the screen during a game for on-screen controls.",
+  "The first start takes longest; the app is built from source, the way its author runs it.",
+  "This runs in its own sandbox, made just for you and deleted afterwards.",
+  "Tip: the noVNC tab on the left edge has fullscreen and an on-screen keyboard.",
+  "Made with LiveNiro: any GitHub project, live in the browser."];
+const start = Date.now();
+let elapsedBase = 0, stage = -1, slides = [], slide = 0, tipN = 0;
+const $ = (id) => document.getElementById(id);
+
+function drawSteps(st, names) {
+  $("steps").innerHTML = names.map((n, i) => `<div class="step ${i < st ? "done" : i === st ? "now" : ""}"><i></i>${n}</div>`).join("");
+}
+function tick() {
+  const s = elapsedBase + Math.floor((Date.now() - start) / 1000);
+  $("timer").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} so far`;
+}
+function nextTip() {
+  $("tip").style.opacity = 0;
+  setTimeout(() => { $("tip").textContent = tips[tipN++ % tips.length]; $("tip").style.opacity = 1; }, 400);
+}
+function showSlides(list) {
+  if (slides.length || !list.length) return;
+  slides = list;
+  $("frame").innerHTML = list.map((p, i) => `<img src="${p.url}" alt="${p.caption}" class="${i ? "" : "on"}">`).join("");
+  $("dots").innerHTML = list.map((_, i) => `<span class="${i ? "" : "on"}"></span>`).join("");
+  $("cap").textContent = list[0].caption;
+  $("preview").style.display = "block";
+  setInterval(() => {
+    const imgs = $("frame").querySelectorAll("img"), dots = $("dots").querySelectorAll("span");
+    imgs[slide].classList.remove("on"); dots[slide].classList.remove("on");
+    slide = (slide + 1) % slides.length;
+    imgs[slide].classList.add("on"); dots[slide].classList.add("on");
+    $("cap").textContent = slides[slide].caption;
+  }, 6000);
+}
+async function poll() {
+  try {
+    const r = await (await fetch(`/api/${SID}`, { cache: "no-store" })).json();
+    if (r.state === "ready") { $("status").textContent = words[4]; drawSteps(5, ["Cloning", "Installing", "Building", "Starting", "Ready"]); location.href = `/s/${SID}`; return; }
+    if (r.state === "ended") { location.reload(); return; }
+    if (typeof r.elapsed === "number") elapsedBase = r.elapsed - Math.floor((Date.now() - start) / 1000);
+    if (r.stages && r.stage !== stage) { stage = r.stage; drawSteps(stage, r.stages); $("status").textContent = words[stage]; }
+    if (r.log !== undefined) $("log").textContent = r.log;
+    if (r.previews) showSlides(r.previews);
+  } catch (e) { /* a missed poll is fine; try again */ }
+  setTimeout(poll, 1500);
+}
+drawSteps(0, ["Cloning", "Installing", "Building", "Starting", "Ready"]);
+nextTip(); setInterval(nextTip, 7000);
+tick(); setInterval(tick, 1000);
+poll();
+</script>
+</body></html>
+"""
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -277,7 +452,15 @@ class Handler(BaseHTTPRequestHandler):
             if s and state == "ready" and not s["ready_at"]:
                 s["ready_at"] = time.time()
             if kind == "api":
-                return self.send(200, json.dumps({"state": state}), "application/json")
+                info = {"state": state}
+                if s and state == "building":
+                    logs = docker("logs", "--tail", "200", s["container"], timeout=15)
+                    text = logs.stdout + logs.stderr
+                    info.update(stage=build_stage(text), stages=STAGES,
+                                elapsed=int(time.time() - s["started"]),
+                                log="\n".join(text.strip().splitlines()[-14:])[-3000:],
+                                previews=[{"url": u, "caption": c} for u, c in previews.get(s["repo"].lower(), (0, []))[1]])
+                return self.send(200, json.dumps(info), "application/json")
             if state == "ended":
                 why, tail = (ended.get(sid) or (0, "This session is over.", ""))[1:]
                 body = f"<h1>Session over</h1><p>{html.escape(why)}</p>"
@@ -287,13 +470,8 @@ class Handler(BaseHTTPRequestHandler):
             if state == "ready":
                 vnc = SESSION_URL.format(sid=sid, host=self.host(), port=s["port"], password=s["password"])
                 return self.send(303, "", headers={"Location": vnc})
-            logs = docker("logs", "--tail", "12", s["container"], timeout=15)
-            tail = html.escape((logs.stdout + logs.stderr)[-3000:])
-            mins = int((time.time() - s["started"]) // 60)
-            return self.send(200, page("Starting", f"<h1>Building {html.escape(s['repo'])} …</h1>"
-                                       f"<p class=dim>{mins} min so far. The first start of a big project can take a few minutes;"
-                                       f" this page opens the app by itself. You get {TIMEOUT // 60} minutes with it.</p>"
-                                       f"<pre>{tail}</pre>", refresh=5))
+            return self.send(200, WAITING_PAGE.replace("{{REPO}}", html.escape(s["repo"]))
+                             .replace("{{SID}}", sid).replace("{{MINUTES}}", str(TIMEOUT // 60)))
         return self.send(404, page("Not found", "<h1>Not found</h1>"))
 
     def log_message(self, fmt, *args):
