@@ -16,7 +16,7 @@ watch it, [Run live](#run-live) opens it in their browser.
 [![Version](https://img.shields.io/github/v/tag/Kairo-2081/LiveNiro?sort=semver&label=version&color=7c3aed)](https://github.com/Kairo-2081/LiveNiro/tags)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
 ![Runs on](https://img.shields.io/badge/runs%20on-GitHub%20Actions-2088ff?logo=githubactions&logoColor=white)
-![Stacks](https://img.shields.io/badge/zero--config-C%2FC%2B%2B%20%7C%20Java%20%7C%20Python%20%7C%20Rust%20%7C%20Go%20%7C%20.NET%20%7C%20Web%20%7C%20Godot-db2777)
+![Stacks](https://img.shields.io/badge/zero--config-C%2FC%2B%2B%20%7C%20Java%20%7C%20Kotlin%20%7C%20Python%20%7C%20Rust%20%7C%20Go%20%7C%20.NET%20%7C%20Flutter%20%7C%20Tauri%20%7C%20Web%20%7C%20Godot-db2777)
 ![Written in](https://img.shields.io/badge/written%20in-Bash-4eaa25?logo=gnubash&logoColor=white)
 
 [Quick start](#quick-start) ·
@@ -62,10 +62,10 @@ and re-records it every time you push, so the demo never goes stale.
 | **It plays, not just opens** | An input script clicks, types, holds keys and switches to dialogs while it records. |
 | **Whole-app tours** | Split one run into named scenes (menu, every page, every level): a GIF per scene in a README gallery, plus a full MP4 with chapters. |
 | **Outputs** | A palette-optimised GIF for the README, a sharp MP4, and a poster PNG, all in `.liveniro/`. |
-| **Run live** | A self-hosted launcher lets visitors use the app in their browser: one container per visitor, only your repos, with seat and time limits. |
+| **Run live** | A self-hosted launcher lets visitors use the app in their browser: one container per visitor, only your repos, with seat and time limits, sound, a lighter stream for phones, and HTTPS from one setting. |
 | **Stays current** | Runs on every push and rewrites only its own block in your README. |
 | **Fast after the first run** | Gradle, Maven and pip downloads are cached; rate-limited downloads are retried. |
-| **Verified** | Every change is tested in CI: 3 real projects, 18 small apps (one per stack, database and Compose included) and a full Run live session through the real launcher. |
+| **Verified** | Every change is tested in CI: 2 real projects, 22 small apps (one per stack, databases and Compose included, each checked for a non-blank recording) and real Run live sessions through the launcher, over HTTPS too. |
 
 ## Will it work for my project?
 
@@ -84,7 +84,9 @@ API with a secret key) to show anything; pass those keys as secrets in `env:`.
 
 ## Showcase
 
-Real projects, recorded by the same action you'd add to yours.
+Real projects, recorded by the same action you'd add to yours. The two at the top can also
+be played in your browser through [Run live](#run-live), served from the author's own PC:
+![Run live status](https://img.shields.io/website?url=https%3A%2F%2Fdesktop-k2o54k0.tail3a969c.ts.net%2Fhealthz&label=Run%20live&up_message=online&down_message=offline&up_color=16a34a&down_color=6b7280)
 
 <table>
 <tr>
@@ -95,17 +97,17 @@ Real projects, recorded by the same action you'd add to yours.
 <img src="./docs/media/bounce-classic.gif" alt="Bounce Classic gameplay recorded by LiveNiro" width="100%" />
 
 Menu → **New Game** → roll and jump through level 1 into level 2.
-[Repo](https://github.com/Kairo-2081/Bounce-Classic) · [workflow](https://github.com/Kairo-2081/Bounce-Classic/blob/main/.github/workflows/liveniro.yml)
+[Repo](https://github.com/Kairo-2081/Bounce-Classic) · [workflow](https://github.com/Kairo-2081/Bounce-Classic/blob/main/.github/workflows/liveniro.yml) · [**▶ Play it live**](https://desktop-k2o54k0.tail3a969c.ts.net/run?repo=Kairo-2081/Bounce-Classic)
 
 </td>
 <td width="50%" valign="top">
 
 **BookVerse** · Java 21 · JavaFX / Gradle
 
-<img src="./docs/media/bookverse-javafx.gif" alt="BookVerse library manager recorded by LiveNiro: the welcome screen, Join Demo, then the dashboard, inventory and members" width="100%" />
+<img src="./docs/media/bookverse-javafx.gif" alt="BookVerse library manager recorded by LiveNiro: the welcome screen, Try the demo library, then the dashboard, inventory and members" width="100%" />
 
-Welcome screen → **Join Demo** → dashboard → inventory → members.
-[Repo](https://github.com/Kairo-2081/LibraryManager) · [workflow](https://github.com/Kairo-2081/LibraryManager/blob/master/.github/workflows/liveniro.yml)
+Welcome screen → **Try the demo library** → dashboard → inventory → members.
+[Repo](https://github.com/Kairo-2081/LibraryManager) · [workflow](https://github.com/Kairo-2081/LibraryManager/blob/master/.github/workflows/liveniro.yml) · [**▶ Run it live**](https://desktop-k2o54k0.tail3a969c.ts.net/run?repo=Kairo-2081/LibraryManager)
 
 </td>
 </tr>
@@ -153,6 +155,11 @@ build system, installs the libraries and starts the app by itself.
 <td width="33%" align="center"><img src="./docs/media/stacks/swing-plain.gif" alt="Java Swing equalizer recorded by LiveNiro, the Add bar button clicked three times" width="100%"><br><b>Java · Swing · plain sources</b><br><sub>clicks "Add bar" three times</sub></td>
 <td width="33%" align="center"><img src="./docs/media/stacks/tkinter-app.gif" alt="tkinter reading list recorded by LiveNiro, a book being added" width="100%"><br><b>Python · tkinter</b><br><sub>adds a book to the list</sub></td>
 </tr>
+<tr>
+<td width="33%" align="center"><img src="./docs/media/stacks/tauri-hello.gif" alt="A Tauri notes app recorded by LiveNiro: a note is typed and added" width="100%"><br><b>Rust + web · Tauri 2</b><br><sub>WebKitGTK window, a note typed in</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/flutter-counter.gif" alt="A Flutter desktop counter recorded by LiveNiro, counting up with the arrow keys" width="100%"><br><b>Dart · Flutter desktop</b><br><sub>no <code>linux/</code> folder: it's generated</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/kotlin-compose.gif" alt="A Kotlin Compose Multiplatform desktop app recorded by LiveNiro, books added with a button" width="100%"><br><b>Kotlin · Compose Multiplatform</b><br><sub><code>./gradlew run</code>, Skia in software</sub></td>
+</tr>
 </table>
 
 #### Web apps and console programs
@@ -170,7 +177,7 @@ build system, installs the libraries and starts the app by itself.
 </tr>
 </table>
 
-Also covered by the self-test: Go (Ebitengine), .NET (console), Electron, Tauri 2, Flutter, Kotlin Compose and Godot 4.
+Also covered by the self-test: Go (Ebitengine), .NET (console), Electron and Godot 4.
 
 ## Found by LiveNiro
 
@@ -537,10 +544,10 @@ itself when it's ready.
 
 <p align="center"><img src="./docs/media/run-live-waiting.png" alt="The Run live waiting page: the project name, a ball rolling along the build steps, the elapsed time, and the project's tour playing" width="560" /></p>
 
-Try it on [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) (a game, with sound and
-touch controls) or [BookVerse](https://github.com/Kairo-2081/LibraryManager) (a JavaFX app; click
-**Join Demo**): their READMEs have a **▶ Run it live** button. It runs on the author's own PC,
-so it's online only when that PC is.
+Try it: [**▶ Play Bounce Classic**](https://desktop-k2o54k0.tail3a969c.ts.net/run?repo=Kairo-2081/Bounce-Classic) (a game, with
+sound and touch controls) or [**▶ Run BookVerse**](https://desktop-k2o54k0.tail3a969c.ts.net/run?repo=Kairo-2081/LibraryManager) (a
+JavaFX app; click **Try the demo library**). They run on the author's own PC, so they're online
+only when it is: ![Run live status](https://img.shields.io/website?url=https%3A%2F%2Fdesktop-k2o54k0.tail3a969c.ts.net%2Fhealthz&label=Run%20live&up_message=online&down_message=offline&up_color=16a34a&down_color=6b7280)
 
 It runs on a machine you control: a small server, or your own PC. Running
 strangers' builds is not something a free shared service can do safely, so you
@@ -593,6 +600,12 @@ Opening the link again (a reload, a second tap) returns to the session already r
 `phone` for phones and tablets and `desktop` otherwise. A game whose whole screen moves
 can draw at a smaller size for phones, so each frame is cheaper to send. Bounce Classic
 draws at half size for phones: on a 1 Mbit/s link that is 11 frames a second instead of 5.
+
+**Keep it running on your own PC.** [Uptime LiveNiro](https://github.com/Kairo-2081/Uptime-LiveNiro)
+turns a Windows PC with WSL into a launcher host that looks after itself: Docker, the
+launcher and the keeper run as services and start at log-on, anything that stops is
+restarted, the tunnel is reopened, stuck sessions are cleared, updates are pulled nightly
+when nobody is playing, and a GitHub issue emails you when the address stops answering.
 
 **Sound.** VNC carries only the picture, so the session has its own sound path: a
 virtual sound card (PulseAudio) that the app plays into, streamed to the visitor's
@@ -758,6 +771,8 @@ to preview a change's demo before merging.
 | **Find the server's port instead of assuming it** | Frameworks disagree (5173, 3000, 8000, 8080 …) and projects override them; any port the server opens and answers on is found | A server that answers on several ports is recorded on the first one |
 | **No GUI library means terminal** | Most first-year assignments are console programs; recording them in a terminal shows them working | A GUI from a library LiveNiro doesn't know is treated as console: set `terminal: false` |
 | **Godot runs from source on the Compatibility renderer** | No export templates needed, and Mesa's software OpenGL can draw it | Forward+ visuals (Vulkan-only effects) look simpler in the recording |
+| **HTTPS by starting Caddy, not by building it in** | Caddy gets and renews certificates by itself and proxies WebSockets with no extra config, so `LIVE_DOMAIN` is the only setting | Needs ports 80 and 443 and Docker's host network, so it's for a Linux server; a home PC uses a tunnel |
+| **Flutter's SDK fetched once, Tauri built without installers** | Runners have no Flutter, and `--no-bundle` skips .deb/.AppImage packaging nobody records | The first Flutter run spends a minute downloading the SDK; later runs use the cache |
 | **Retry only network-looking failures** | 429s and timeouts from package servers are transient; compile errors are not | A real outage still fails, after about 80 s of retries |
 
 ### Project layout
@@ -782,10 +797,18 @@ src/
     python.sh           pygame, tkinter, Qt, pyglet, arcade … (pygame.sh is an alias)
     cpp.sh              CMake, qmake, Make or plain C/C++ sources
     rust.sh, go.sh, dotnet.sh, electron.sh, godot.sh
+    tauri.sh, flutter.sh, kotlin.sh   Tauri 2, Flutter desktop, Compose Multiplatform
     web.sh              web apps: install, start the server, find its port
     custom.sh
   web/
     drive.mjs           the browser driver: selector scripts, auto-tour, pointer
+  live/
+    live.html           the visitor's page: noVNC plus the sound player
+live/
+  launcher.py           Run live: allowlist, seats, one container per visitor, the waiting page
+  session.sh            what runs inside a session: fetch, build, run, stream
+  Caddyfile             HTTPS when LIVE_DOMAIN is set
+  Dockerfile            the session image (ghcr.io/kairo-2081/liveniro-live)
 test/fixtures/          small projects the self-test records
 examples/               copy-paste workflows
 ```
@@ -801,7 +824,8 @@ fresh runner:
 | pygame | [`test/fixtures/pygame-bouncer`](./test/fixtures/pygame-bouncer) | Steer the paddle left and right |
 | iGraphics | [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) | A full tour: menu, leaderboard, help and all three levels, using `restart` and `sh` |
 | JavaFX | [BookVerse](https://github.com/Kairo-2081/LibraryManager) | Welcome → login dialog → dashboard |
-| Every stack | 19 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Tauri 2, Flutter, Kotlin Compose, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack, and tours check their scene count |
+| Every stack | 19 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Tauri 2, Flutter, Kotlin Compose, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack and that the recording isn't a blank window, and tours check their scene count |
+| Run live | The launcher with the session image built from this commit | pygame and Bounce Classic sessions; the allowlist, a reload returning to its session, the stream and sound through the one port, session passwords, and HTTPS through Caddy with the stream over `wss://` |
 
 The log ends with the windows that were open when recording stopped, so a
 scripted flow that went wrong (a dialog still open, an error alert) is visible
@@ -840,8 +864,8 @@ Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 
 ## Project status and roadmap
 
-LiveNiro is at **v0.6.0** and records the showcase projects above on every push. Pin
-`@v0` to get fixes automatically, or a full tag such as `@v0.6.0` to stay on
+LiveNiro is at **v0.7.0** and records the showcase projects above on every push. Pin
+`@v0` to get fixes automatically, or a full tag such as `@v0.7.0` to stay on
 one version.
 
 - [x] **v0.1** · iGraphics, JavaFX, pygame and custom stacks; input scripts; README block; self-test on real projects
@@ -852,8 +876,7 @@ one version.
 - [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
 - [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
 - [x] **v0.6.0** · Run live: a self-hosted launcher streams the app to visitors with noVNC (allowlist, seat and time limits, per-session passwords and containers)
-- [x] **Next** · Run live with HTTPS out of the box: `LIVE_DOMAIN` starts the bundled Caddy config, with Let's Encrypt certificates
-- [x] **Next** · Tauri 2, Flutter desktop and Kotlin Compose Multiplatform stacks
+- [x] **v0.7.0** · Tauri 2, Flutter desktop and Kotlin Compose Multiplatform stacks; Run live over HTTPS from one setting (`LIVE_DOMAIN`, a bundled Caddy config); each repo downloaded once per launcher; a reload returns to its session; phones told apart so apps can stream lighter
 
 Next, and open to contributions:
 
