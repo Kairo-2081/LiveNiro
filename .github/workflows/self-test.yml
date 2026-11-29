@@ -315,6 +315,13 @@ jobs:
               || { echo "Expected at least ${{ matrix.min_scenes }} scenes, got '${{ steps.demo.outputs.scenes }}'"; exit 1; }
           fi
           test -s "${{ steps.demo.outputs.gif }}"
+          # Not a blank window: the last frame must show something (text, shapes), not one flat colour.
+          ffmpeg -v error -i "${{ steps.demo.outputs.gif }}" -vf scale=160:90,format=gray -f rawvideo - | python3 -c '
+          import sys, statistics
+          data = sys.stdin.buffer.read(); last = data[-160 * 90:]
+          shades, spread = len(set(last)), statistics.pstdev(last)
+          print(f"last frame: {shades} shades of grey, spread {spread:.1f}")
+          assert shades >= 8 and spread >= 4, "the recording looks blank"'
 
   # Run live: build the session image, start the real launcher, open a project through it, and
   # check that the stream comes up behind a password and the allowlist turns other repos away.
