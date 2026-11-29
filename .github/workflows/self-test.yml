@@ -325,6 +325,8 @@ jobs:
           vnc="$(curl -s -o /dev/null -w '%{redirect_url}' "localhost:8080/s/$sid")"
           echo "Visitors go to: ${vnc%%password=*}password=…"
           curl -sf "${vnc%%\?*}" >/dev/null
+          # curl is not a phone, so the app is told it is watched on a desktop
+          docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "liveniro-live-$sid" | grep -qx LN_VIEWER=desktop
       - name: The stream comes through the launcher's one port
         run: |
           python3 - <<'PY'
@@ -370,8 +372,10 @@ jobs:
           assert types == [2], "VNC must ask for a password"'
       - name: Open an iGraphics game live (needs packages the image doesn't ship)
         run: |
-          loc="$(curl -s -o /dev/null -w '%{redirect_url}' 'localhost:8080/run?repo=Kairo-2081/bounce-classic')"
+          # opened from a phone: the game is told so, and draws at half size to stream lighter
+          loc="$(curl -s -o /dev/null -A 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Mobile/15E148' -w '%{redirect_url}' 'localhost:8080/run?repo=Kairo-2081/bounce-classic')"
           sid="${loc##*/}"; test -n "$sid"
+          docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "liveniro-live-$sid" | grep -qx LN_VIEWER=phone
           for _ in $(seq 1 120); do
             state="$(curl -s "localhost:8080/api/$sid" | python3 -c 'import json,sys; print(json.load(sys.stdin)["state"])')"
             [ "$state" = ready ] && break
