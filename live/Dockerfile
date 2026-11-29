@@ -8,6 +8,7 @@ RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
       ca-certificates curl git gnupg sudo iproute2 procps \
       xvfb x11-utils xdotool x11vnc novnc websockify xterm pulseaudio pulseaudio-utils socat \
+      tigervnc-standalone-server tigervnc-tools x11-xserver-utils \
       fonts-dejavu-core fonts-liberation2 fonts-noto-color-emoji \
       ffmpeg python3 python3-venv python3-pip python3-yaml python3-tk build-essential \
  && curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \

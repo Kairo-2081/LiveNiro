@@ -11,7 +11,24 @@ start_display() {
     if [ ! -e "/tmp/.X11-unix/X$n" ] && [ ! -e "/tmp/.X$n-lock" ]; then break; fi
   done
   export DISPLAY=":$n"
-  Xvfb "$DISPLAY" -screen 0 "${screen}x24" -nolisten tcp >"$LN_TMP/xvfb.log" 2>&1 &
+  export LIVE_XVNC=0
+  if [ "${LN_LIVE:-0}" = 1 ] && [ "${LN_LIVE_XVNC:-1}" = 1 ] && live_have_xvnc; then
+    # Live mode: TigerVNC's Xvnc is the screen and the VNC server in one. It pushes frames as
+    # they change instead of waiting for the viewer to ask (x11vnc does), so a slow round trip
+    # no longer caps the frame rate: 22.8 vs 5.8 updates a second at 150 ms.
+    local sec=(-SecurityTypes None)
+    if [ -n "${LN_LIVE_PASSWORD:-}" ]; then
+      printf '%s\n' "$LN_LIVE_PASSWORD" | vncpasswd -f >"$LN_TMP/vncpass" 2>/dev/null \
+        || x11vnc -storepasswd "$LN_LIVE_PASSWORD" "$LN_TMP/vncpass" >/dev/null 2>&1
+      chmod 600 "$LN_TMP/vncpass"
+      sec=(-SecurityTypes VncAuth -PasswordFile "$LN_TMP/vncpass")
+    fi
+    Xvnc "$DISPLAY" -geometry "$screen" -depth 24 -rfbport 5900 -localhost -nolisten tcp \
+      -AlwaysShared -AcceptSetDesktopSize=0 "${sec[@]}" >"$LN_TMP/xvfb.log" 2>&1 &
+    export LIVE_XVNC=1
+  else
+    Xvfb "$DISPLAY" -screen 0 "${screen}x24" -nolisten tcp >"$LN_TMP/xvfb.log" 2>&1 &
+  fi
   XVFB_PID=$!
 
   for _ in $(seq 1 60); do
