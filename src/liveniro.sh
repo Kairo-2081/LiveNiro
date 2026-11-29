@@ -32,6 +32,7 @@ REPO_ROOT="$(pwd)"
 : "${LN_MAX_TOUR:=600}"
 : "${LN_TERMINAL:=auto}"
 : "${LN_WEB_PAGES:=6}"
+: "${LN_SERVICES:=auto}"
 : "${LN_SCREEN:=1600x900}"
 : "${LN_FPS:=15}"
 : "${LN_GIF_WIDTH:=800}"
@@ -48,6 +49,7 @@ source "$LN_HOME/lib/common.sh"
 source "$LN_HOME/lib/detect.sh"
 source "$LN_HOME/lib/java.sh"
 source "$LN_HOME/lib/terminal.sh"
+source "$LN_HOME/lib/services.sh"
 source "$LN_HOME/lib/display.sh"
 source "$LN_HOME/lib/input.sh"
 source "$LN_HOME/lib/record.sh"
@@ -68,15 +70,29 @@ if [ "$stack" = "auto" ]; then
     fi
   fi
 fi
-[ -f "$LN_HOME/stacks/$stack.sh" ] || die "Unknown stack '$stack'. Supported: auto, igraphics, javafx, java, pygame, python, cpp, rust, go, dotnet, electron, godot, web, custom."
+[ -f "$LN_HOME/stacks/$stack.sh" ] || die "Unknown stack '$stack'. Supported: auto, igraphics, javafx, java, pygame, python, cpp, rust, go, dotnet, electron, godot, web, compose, custom."
 info "Stack: $stack"
 set_output stack "$stack"
 # shellcheck disable=SC1090
 source "$LN_HOME/stacks/$stack.sh"
 
 cd "$PROJECT_DIR"
+trap 'services_stop' EXIT
 
-# 2. Set up and build
+# 2. Services the app needs (databases, caches), and a .env if the repo ships an example.
+if [ "$stack" = web ] || [ "$stack" = compose ]; then env_from_example; fi
+SERVICES="$LN_SERVICES"
+if [ "$SERVICES" = auto ]; then
+  # Compose projects start their own services; only web apps get them automatically.
+  if [ "$stack" = web ]; then SERVICES="$(services_detect | paste -sd, -)"; else SERVICES=""; fi
+fi
+if [ -n "$SERVICES" ] && [ "$SERVICES" != none ]; then
+  group "Services: $SERVICES"
+  services_start "$SERVICES"
+  endgroup
+fi
+
+# 3. Set up and build
 group "Set up $stack"
 stack_setup
 if [ -n "$LN_SETUP" ]; then bash -euo pipefail -c "$LN_SETUP"; fi
@@ -86,7 +102,7 @@ group "Build"
 if [ -n "$LN_BUILD" ]; then bash -euo pipefail -c "$LN_BUILD"; else stack_build; fi
 endgroup
 
-# 3. Start the virtual screen and the app
+# 4. Start the virtual screen and the app
 RUN_CMD="$LN_RUN"
 [ -n "$RUN_CMD" ] || RUN_CMD="$(stack_run_command)"
 [ -n "$RUN_CMD" ] || die "No run command. Set 'run:'."
@@ -115,7 +131,7 @@ fi
 start_display "$LN_SCREEN"
 APP_LOG="$LN_TMP/app.log"
 : >"$APP_LOG"   # one log per run: earlier runs in the same job must not show up in this one's errors
-trap 'stop_app; stop_display' EXIT
+trap 'stop_app; stop_display; services_stop' EXIT
 
 # launch_app : start the app in its own process group and wait for its window (sets WIN).
 launch_app() {
@@ -145,7 +161,7 @@ sleep "$LN_WARMUP"
 read -r WX WY WW WH < <(window_box "$WIN")
 export WIN WX WY
 
-# 4. Record, playing the input script at the same time
+# 5. Record, playing the input script at the same time
 RAW="$LN_TMP/raw.mp4"
 script_text="$LN_ACTIONS"
 [ -n "$LN_SCENES" ] && script_text="$LN_SCENES"
@@ -198,7 +214,7 @@ info "Windows open at the end: $(list_windows | cut -f2 | sed 's/^$/(untitled)/'
 
 rel() { realpath --relative-to="$REPO_ROOT" "$1"; }
 
-# 5. Encode the outputs
+# 6. Encode the outputs
 group "Encode"
 if [ "$TOUR" = 1 ]; then
   MP4="$OUT_DIR/$LN_NAME-tour.mp4"
@@ -218,7 +234,7 @@ set_output gif "$(rel "$GIF")"
 set_output mp4 "$(rel "$MP4")"
 set_output poster "$(rel "$POSTER")"
 
-# 6. Point the README at the GIF (or the tour gallery)
+# 7. Point the README at the GIF (or the tour gallery)
 if [ -n "$LN_README" ] && [ -f "$REPO_ROOT/$LN_README" ]; then
   if [ "$TOUR" = 1 ]; then
     update_readme_tour "$REPO_ROOT/$LN_README" "$OUT_DIR" "$LN_TMP/tour.tsv" "$MP4"

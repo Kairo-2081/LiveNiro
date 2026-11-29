@@ -42,7 +42,12 @@ detect_stack() {
     fi
   fi
 
-  # 3. Rust, Go and .NET: a web server, a GUI, or a console program (each stack decides which).
+  # 3. A Docker Compose project that builds the app itself and publishes a port: run it as its author does.
+  for f in docker-compose.yml docker-compose.yaml compose.yml compose.yaml; do
+    if [ -f "$dir/$f" ] && grep -qE '^\s+build:' "$dir/$f" && grep -qE '^\s+ports:' "$dir/$f"; then echo compose; return; fi
+  done
+
+  # 4. Rust, Go and .NET: a web server, a GUI, or a console program (each stack decides which).
   if [ -f "$dir/Cargo.toml" ]; then
     if grep -qE '^\s*(actix-web|axum|rocket|warp|poem|tide|salvo)\s*=' "$dir/Cargo.toml"; then echo web; else echo rust; fi
     return
@@ -58,7 +63,7 @@ detect_stack() {
     return
   fi
 
-  # 4. Web apps with a server: Node, Python web frameworks, Spring Boot, PHP.
+  # 5. Web apps with a server: Node, Python web frameworks, Spring Boot, PHP.
   if [ -f "$dir/package.json" ]; then echo web; return; fi
   if [ -n "$(find_files "$dir" 2 manage.py | head -1)" ]; then echo web; return; fi
   if find_files "$dir" 3 '*.py' | xargs -r grep -lE "$PY_WEB" 2>/dev/null | head -1 | grep -q .; then echo web; return; fi
@@ -67,7 +72,7 @@ detect_stack() {
   done
   if [ -f "$dir/artisan" ] || [ -n "$(find_files "$dir" 2 index.php | head -1)" ]; then echo web; return; fi
 
-  # 5. C / C++: a CMake, qmake or Make project, or sources that include a GUI library.
+  # 6. C / C++: a CMake, qmake or Make project, or sources that include a GUI library.
   if [ -f "$dir/CMakeLists.txt" ] || [ -n "$(find_files "$dir" 1 '*.pro' | head -1)" ]; then echo cpp; return; fi
   if { [ -f "$dir/Makefile" ] || [ -f "$dir/makefile" ] || [ -f "$dir/GNUmakefile" ]; } \
     && find_files "$dir" 3 '*.c' '*.cc' '*.cpp' '*.cxx' | head -1 | grep -q .; then echo cpp; return; fi
@@ -75,12 +80,12 @@ detect_stack() {
     echo cpp; return
   fi
 
-  # 6. A static website.
+  # 7. A static website.
   for f in . docs public site www; do
     if [ -f "$dir/$f/index.html" ]; then echo web; return; fi
   done
 
-  # 7. Console programs: any C/C++, Java or Python program with an entry point.
+  # 8. Console programs: any C/C++, Java or Python program with an entry point.
   if has_main_c "$dir"; then echo cpp; return; fi
   if find_files "$dir" 6 '*.java' | xargs -r grep -lE 'static\s+void\s+main\s*\(' 2>/dev/null | head -1 | grep -q .; then
     echo java; return
@@ -98,7 +103,7 @@ explain_detection() {
   echo "Files found: ${exts:-none}."
   local markers="" f
   for f in package.json Cargo.toml go.mod pom.xml build.gradle CMakeLists.txt Makefile requirements.txt pyproject.toml \
-    project.godot manage.py Dockerfile docker-compose.yml index.html; do
+    project.godot manage.py Dockerfile docker-compose.yml compose.yaml index.html Gemfile mix.exs; do
     [ -e "$dir/$f" ] && markers+="${markers:+, }$f"
   done
   echo "Build/marker files: ${markers:-none}."

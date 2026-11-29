@@ -70,13 +70,14 @@ and re-records it every time you push, so the demo never goes stale.
 | --- | --- | --- |
 | A **game** (iGraphics, SFML, SDL2, raylib, pygame, Godot, Rust, Go …) | builds it, opens its window, and plays it with your keys | a few lines of `hold Right 2` / `key Up` so it does more than sit on the menu |
 | A **desktop app** (JavaFX, Swing, Qt, tkinter, Electron, .NET …) | builds it and records its window, dialogs included | optional clicks and typing (`click`, `type`, `focus` for dialogs) |
-| A **website or web app** (React, Vite, Next, Django, Flask, Spring Boot, PHP, plain HTML …) | starts the server, finds its port, and clicks through every page on its own | nothing; or a script with selectors like `click text=Sign in` |
+| A **website or web app** (React, Vite, Next, Django, Flask, Spring Boot, PHP, plain HTML …) | starts the server and any database it needs (Postgres, MySQL, MongoDB, Redis), finds its port, and clicks through every page on its own | nothing; or a script with selectors like `click text=Sign in` |
+| A **Docker Compose** project (Rails, Phoenix, Laravel Sail, anything with a Dockerfile) | runs `docker compose up` with every service in the file and records the published port | nothing |
 | A **console program** (C, C++, Python, Java, Rust, Go, .NET) | runs it in a terminal window | the answers to its prompts: `type 2`, `key Return` |
 | Something else that runs on Linux | asks you how to start it, listing what it found | `run:` (and `setup:` / `build:` if needed) |
 
 It won't work for programs that only build on Windows (WinForms, WPF, Windows-only
-iGraphics templates), or web apps that need a database server or other services
-it can't start by itself; for those, start the service in `setup:`.
+iGraphics templates), or apps that need a paid or external service (Stripe, a hosted
+API with a secret key) to show anything; pass those keys as secrets in `env:`.
 
 ## Showcase
 
@@ -284,6 +285,7 @@ afterwards, so Gradle daemons and child processes never outlive the run.
 | **godot** | `project.godot` | Downloads the engine version the project names (3.x or 4.x, cached) and imports assets | The project straight from source, on the OpenGL Compatibility renderer |
 | **web** | `package.json`, `manage.py`, a Flask/FastAPI/Streamlit/Gradio app, Spring Boot, `artisan`, `index.php`, a Go/Rust/ASP.NET server, or an `index.html` | Dependencies for its ecosystem (npm/pnpm/yarn, a virtualenv, Maven/Gradle, Composer …) | The dev server, found on whatever port it opens, recorded in Chrome. See [Web apps](#web-apps) |
 | *any* | a C/C++, Java or Python program with a `main` and no GUI | As its language above | In a terminal window. See [Console programs](#console-programs) |
+| **compose** | a `docker-compose.yml` whose app has `build:` and `ports:` | `docker compose pull` and `build` | `docker compose up`, recorded in Chrome at the published port |
 | **custom** | `stack: custom` | Your `setup` and `build` | Your `run` |
 
 Old iGraphics templates that include `<windows.h>` unconditionally can't build
@@ -347,6 +349,32 @@ UI: just the page, and a visible pointer that glides to whatever is clicked.
 **With no script, it tours the site on its own:** the home page, then up to five
 pages it links to, clicking each link the way a visitor would and scrolling
 through every page. Each page becomes a scene in a README gallery.
+
+### Databases and Compose
+
+**Apps that need a database get one.** LiveNiro reads `docker-compose.yml` and
+the dependencies (`pg`, `psycopg`, `mysql2`, `mongoose`, `redis`, a Prisma
+provider …), starts the matching containers, and sets the variables frameworks
+read: `DATABASE_URL`, `DB_HOST`/`DB_DATABASE`/… for Laravel, `SPRING_DATASOURCE_*`,
+`MONGODB_URI`, `REDIS_URL`. A `.env.example` is copied to `.env` first, and
+Django, Laravel and Prisma migrations run before the server starts.
+
+| Service | Image | Credentials |
+| --- | --- | --- |
+| `postgres` | `postgres:16` | user, password and database all `liveniro` |
+| `mysql` / `mariadb` | `mysql:8.4` / `mariadb:11` | same |
+| `mongodb` | `mongo:7` | none, database `liveniro` |
+| `redis` | `redis:7` | none |
+
+Pick them yourself with `services: postgres,redis` (a tag works too:
+`mysql:8.0`), or turn them off with `services: none`. Seed demo data in `build:`
+so the recording has something to show.
+
+**Projects that already run with Docker Compose** (their compose file builds the
+app and publishes a port) are run exactly as their author runs them:
+`docker compose up --build`, every service included, then the published port is
+recorded like any other web app. This is how Rails, Phoenix, Laravel Sail or any
+stack with a Dockerfile works without LiveNiro knowing it.
 
 Scripts can use **selectors** instead of pixel positions, so they survive layout
 changes:
@@ -501,6 +529,7 @@ variable; `restart` re-runs your `run:` command, so either works.
 | `scene-gif-width` | `560` | Width of each scene's GIF in a tour |
 | `terminal` | `auto` | Run the program in a terminal window: `auto` (when it has no GUI), `true` or `false` |
 | `web-path` | `/` | Web apps: the page to open first |
+| `services` | `auto` | Web apps: databases to start (`postgres`, `mysql`, `mariadb`, `mongodb`, `redis`), `auto` or `none`. See [Databases](#databases-and-compose) |
 | `web-pages` | `6` | Web apps with no script: how many pages the automatic tour visits |
 | `screen` | `1600x900` | Virtual screen size |
 | `fps` | `15` | Recording frame rate (the GIF is capped at 12) |
@@ -691,8 +720,8 @@ Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 
 ## Project status and roadmap
 
-LiveNiro is at **v0.4.0** and records the showcase projects above on every push. Pin
-`@v0` to get fixes automatically, or a full tag such as `@v0.4.0` to stay on
+LiveNiro is at **v0.5.0** and records the showcase projects above on every push. Pin
+`@v0` to get fixes automatically, or a full tag such as `@v0.5.0` to stay on
 one version.
 
 - [x] **v0.1** · iGraphics, JavaFX, pygame and custom stacks; input scripts; README block; self-test on real projects
@@ -701,7 +730,7 @@ one version.
 - [x] **v0.2.0** · tours: named scenes, a GIF per scene, a gallery in the README, a full MP4 with chapters; `restart` and `sh`
 - [x] **v0.3.0** · zero-config C/C++ (CMake, Make, qmake, plain sources; SFML, SDL2, raylib, GLFW, GLUT, Qt), Java Swing/AWT, and Python GUIs beyond pygame
 - [x] **v0.4.0** · web apps (Node, Python, Java, PHP, Go, Rust, .NET, static) with selector scripts and an automatic tour; console programs in a terminal; Rust, Go, .NET, Electron and Godot
-- [ ] **v0.5** · services from `docker-compose.yml` for web apps that need a database
+- [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
 - [ ] **v0.6** · "▶ Run live" badge backed by a self-hostable noVNC launcher
 
 ### Contributing a stack
