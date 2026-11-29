@@ -52,7 +52,7 @@ MEMORY = os.environ.get("LIVE_MEMORY", "4g")
 DOCKER = os.environ.get("LIVE_DOCKER", "docker")
 SESSION_URL = os.environ.get(
     "LIVE_SESSION_URL",
-    "/s/{sid}/vnc.html?autoconnect=1&resize=scale&reconnect=1&path=s/{sid}/websockify&password={password}")
+    "/s/{sid}/live.html?autoconnect=1&resize=scale&reconnect=1&password={password}")
 
 REPO_RE = re.compile(r"^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$")
 PATH_RE = re.compile(r"^[A-Za-z0-9._/-]{0,200}$")
