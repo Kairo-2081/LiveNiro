@@ -59,6 +59,7 @@ PATH_RE = re.compile(r"^[A-Za-z0-9._/-]{0,200}$")
 PREFIX = "liveniro-live-"
 
 sessions = {}  # id -> {"repo", "path", "port", "container", "started", "ready_at"}
+ended = {}     # id -> (time it ended, why, last lines of its log), kept for an hour
 lock = threading.Lock()
 
 
@@ -104,7 +105,8 @@ def start(repo, path):
                          "started": time.time(), "ready_at": None}
     slug = re.sub(r"[^a-z0-9]+", "-", repo.lower())
     args = [
-        "run", "-d", "--rm", "--name", PREFIX + sid,
+        # No --rm: when a session dies, its log is read before the container is removed.
+        "run", "-d", "--name", PREFIX + sid,
         "--label", "liveniro.live=1",
         f"--cpus={CPUS}", f"--memory={MEMORY}", f"--memory-swap={MEMORY}", "--pids-limit=1024",
         "--security-opt", "no-new-privileges", "--shm-size=512m",
@@ -128,11 +130,15 @@ def start(repo, path):
     return sid, None
 
 
-def stop(sid):
+def stop(sid, why="The session's time is up."):
     with lock:
         s = sessions.pop(sid, None)
     if s:
+        logs = docker("logs", "--tail", "25", s["container"], timeout=15)
+        ended[sid] = (time.time(), why, (logs.stdout + logs.stderr)[-4000:])
         docker("rm", "-f", s["container"], timeout=60)
+    for old in [k for k, v in ended.items() if time.time() - v[0] > 3600]:
+        ended.pop(old, None)
 
 
 def reaper():
@@ -143,8 +149,12 @@ def reaper():
         for sid, s in list(sessions.items()):
             if s["ready_at"] is None and stream_up(s["port"]):
                 s["ready_at"] = now
-            over = (now - s["started"] > BUILD_TIMEOUT) if s["ready_at"] is None else (now - s["ready_at"] > TIMEOUT + 30)
-            if over or not running(s["container"]):
+            if not running(s["container"]):
+                stop(sid, "The project stopped before it could be shown: it failed to build or start."
+                          if s["ready_at"] is None else "The app stopped.")
+            elif s["ready_at"] is None and now - s["started"] > BUILD_TIMEOUT:
+                stop(sid, f"The build took longer than {BUILD_TIMEOUT // 60} minutes.")
+            elif s["ready_at"] is not None and now - s["ready_at"] > TIMEOUT + 30:
                 stop(sid)
 
 
@@ -269,7 +279,11 @@ class Handler(BaseHTTPRequestHandler):
             if kind == "api":
                 return self.send(200, json.dumps({"state": state}), "application/json")
             if state == "ended":
-                return self.send(410, page("Session over", "<h1>This session is over.</h1><p>Thanks for trying it.</p>"))
+                why, tail = (ended.get(sid) or (0, "This session is over.", ""))[1:]
+                body = f"<h1>Session over</h1><p>{html.escape(why)}</p>"
+                if tail.strip():
+                    body += f"<p class=dim>The last lines it printed:</p><pre>{html.escape(tail)}</pre>"
+                return self.send(410, page("Session over", body))
             if state == "ready":
                 vnc = SESSION_URL.format(sid=sid, host=self.host(), port=s["port"], password=s["password"])
                 return self.send(303, "", headers={"Location": vnc})
