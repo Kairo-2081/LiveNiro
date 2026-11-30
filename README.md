@@ -881,13 +881,13 @@ one version.
 
 Next, and open to contributions:
 
-- [ ] `expect text=…`: read the screen and fail the run when the app isn't showing what the script expected
-- [ ] Recordings on their own branch, so a project's history stops growing with every re-record
+- [ ] `expect text=…`: read the screen and fail the run when the app isn't showing what the script expected ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29))
+- [ ] Recordings on their own branch, so a project's history stops growing with every re-record ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30))
 - [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
 ## Contributing
 
-LiveNiro is looking for testers and developers.
+LiveNiro is looking for testers and developers ([#32](https://github.com/Kairo-2081/LiveNiro/issues/32)).
 
 - **Testers:** add it to a project of yours, especially an old course project,
   and open an issue with the run link, whether it worked or not. A project it
