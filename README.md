@@ -22,7 +22,8 @@ watch it, [Run live](#run-live) opens it in their browser.
 [Quick start](#quick-start) ·
 [Showcase](#showcase) ·
 [Examples](./examples) ·
-[Request a stack](https://github.com/Kairo-2081/LiveNiro/issues/new)
+[Request a stack](https://github.com/Kairo-2081/LiveNiro/issues/new) ·
+[Contribute](#contributing)
 
 <img src="./docs/media/hero.gif" alt="Four projects recorded by LiveNiro on GitHub runners: a C++ OpenGL game being played, a website clicking through its own pages, a console C program answering a typed menu, and a Qt desktop app with a task being typed and added" width="860" />
 
@@ -35,7 +36,7 @@ watch it, [Run live](#run-live) opens it in their browser.
 [At a glance](#at-a-glance) · [Will it work?](#will-it-work-for-my-project) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
 [Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Run live](#run-live) · [Options](#options) · [Recipes](#recipes) ·
-[Engineering](#engineering) · [Status](#project-status-and-roadmap)
+[Engineering](#engineering) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
 
 </div>
 
@@ -880,14 +881,25 @@ one version.
 
 Next, and open to contributions:
 
+- [ ] `expect text=…`: read the screen and fail the run when the app isn't showing what the script expected
+- [ ] Recordings on their own branch, so a project's history stops growing with every re-record
 - [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
-### Contributing a stack
+## Contributing
 
-A stack is one file in [`src/stacks/`](./src/stacks) with three functions,
-`stack_setup`, `stack_build` and `stack_run_command`, plus a detection rule in
-[`detect.sh`](./src/lib/detect.sh) and a small fixture with a self-test job.
-[`custom.sh`](./src/stacks/custom.sh) shows the interface; [`java.sh`](./src/stacks/java.sh) is a short real one to copy.
+LiveNiro is looking for testers and developers.
+
+- **Testers:** add it to a project of yours, especially an old course project,
+  and open an issue with the run link, whether it worked or not. A project it
+  can't figure out is the most useful report there is.
+- **Developers:** start with an issue labelled
+  [`good first issue`](https://github.com/Kairo-2081/LiveNiro/labels/good%20first%20issue).
+  Each one names the files to touch and how to check it works.
+
+[CONTRIBUTING.md](./CONTRIBUTING.md) covers running LiveNiro on your own machine,
+how the code is laid out, and how to add a stack (one file in
+[`src/stacks/`](./src/stacks) with three functions, a rule in
+[`detect.sh`](./src/lib/detect.sh), and a small fixture with a self-test job).
 
 ## License
 
