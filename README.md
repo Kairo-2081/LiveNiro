@@ -97,7 +97,7 @@ be played in your browser through [Run live](#run-live), served from the author'
 
 <img src="./docs/media/bounce-classic.gif" alt="Bounce Classic gameplay recorded by LiveNiro" width="100%" />
 
-Menu → **New Game** → roll and jump through level 1 into level 2.
+**New game** → roll, jump and collect rings in level 1 of 80.
 [Repo](https://github.com/Kairo-2081/Bounce-Classic) · [workflow](https://github.com/Kairo-2081/Bounce-Classic/blob/main/.github/workflows/liveniro.yml) · [**▶ Play it live**](https://desktop-k2o54k0.tail3a969c.ts.net/run?repo=Kairo-2081/Bounce-Classic)
 
 </td>
@@ -317,10 +317,10 @@ while it records. Coordinates are pixels from the top-left of your app's window.
           duration: "14"
           actions: |
             wait 1.5
-            click 1000 80            # the "New Game" button
+            click 1025 128           # the "New game" button
             move 1278 718            # park the pointer in a corner
-            hold Right 2.5           # run right
-            key Up                   # jump
+            hold Right 2.5           # roll right
+            hold Up 0.3              # jump
             hold Right 3
 ```
 
@@ -457,18 +457,20 @@ whole run becomes one MP4 with a title card and a chapter for every scene.
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/tour-bounce/01-main-menu.gif" alt="Tour scene 1: main menu" width="100%"><br><b>1 · Main menu</b></td>
-<td width="33%" align="center"><img src="./docs/media/tour-bounce/02-leaderboard.gif" alt="Tour scene 2: leaderboard" width="100%"><br><b>2 · Leaderboard</b></td>
-<td width="33%" align="center"><img src="./docs/media/tour-bounce/03-help.gif" alt="Tour scene 3: help screen" width="100%"><br><b>3 · Help</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/01-main-menu.gif" alt="Tour scene 1: main menu" width="100%"><br><b>1 · Main menu</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/02-levels.gif" alt="Tour scene 2: level picker" width="100%"><br><b>2 · Levels</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/03-leaderboard.gif" alt="Tour scene 3: leaderboard" width="100%"><br><b>3 · Leaderboard</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/04-help.gif" alt="Tour scene 4: help screen" width="100%"><br><b>4 · Help</b></td>
 </tr>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/tour-bounce/04-level-1.gif" alt="Tour scene 4: level 1" width="100%"><br><b>4 · Level 1</b></td>
-<td width="33%" align="center"><img src="./docs/media/tour-bounce/05-level-2.gif" alt="Tour scene 5: level 2" width="100%"><br><b>5 · Level 2</b></td>
-<td width="33%" align="center"><img src="./docs/media/tour-bounce/06-level-3.gif" alt="Tour scene 6: level 3" width="100%"><br><b>6 · Level 3</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/05-level-1.gif" alt="Tour scene 5: level 1" width="100%"><br><b>5 · Level 1</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/06-level-21.gif" alt="Tour scene 6: level 21" width="100%"><br><b>6 · Level 21</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/07-level-45.gif" alt="Tour scene 7: level 45" width="100%"><br><b>7 · Level 45</b></td>
+<td width="25%" align="center"><img src="./docs/media/tour-bounce/08-level-75.gif" alt="Tour scene 8: level 75" width="100%"><br><b>8 · Level 75</b></td>
 </tr>
 </table>
 
-<p align="center"><sub>Bounce Classic, toured in one run: every menu screen and all three levels.</sub></p>
+<p align="center"><sub>Bounce Classic, toured in one run: every menu screen, then levels from four of its eight worlds.</sub></p>
 
 Write `scenes:` instead of `actions:`. A line starting with `## ` begins a new
 scene and names it; everything under it is an ordinary input script:
@@ -481,19 +483,19 @@ scene and names it; everything under it is an ordinary input script:
             wait 2.5
 
             ## Leaderboard
-            click 1000 338
+            click 1025 320
             wait 3
             key c                    # back to the menu
 
             ## Level 1
-            click 1000 80            # New Game
+            click 1025 128           # New game
             hold Right 3
-            key Up
+            hold Up 0.3
 
-            ## Level 2
-            sh printf '2 0 65 100 0' > saved.txt   # a save file that starts on level 2
-            restart                                # relaunch the game
-            click 1000 213                         # Load Game
+            ## Level 21
+            sh mkdir -p data && printf '21 3 0' > data/save.txt   # a save file on level 21
+            restart                                              # relaunch the game
+            click 1025 128                                       # Continue
             hold Right 3
 ```
 
@@ -521,7 +523,7 @@ The README block becomes a two-column gallery of the scenes, followed by a
 
 **Reaching every level of a game.** LiveNiro presses the keys you give it; it
 can't win a level by itself. If your game saves its progress, write a save file
-with `sh` and load it after a `restart`, like the Level 2 scene above. Many
+with `sh` and load it after a `restart`, like the Level 21 scene above. Many
 games also accept a level number on the command line or an environment
 variable; `restart` re-runs your `run:` command, so either works.
 
@@ -823,7 +825,7 @@ fresh runner:
 | Job | Project | Script |
 | --- | --- | --- |
 | pygame | [`test/fixtures/pygame-bouncer`](./test/fixtures/pygame-bouncer) | Steer the paddle left and right |
-| iGraphics | [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) | A full tour: menu, leaderboard, help and all three levels, using `restart` and `sh` |
+| iGraphics | [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) | A full tour: the menu, level picker, leaderboard and help, then levels 1, 21, 45 and 75, using `restart` and `sh` |
 | JavaFX | [BookVerse](https://github.com/Kairo-2081/LibraryManager) | Welcome → login dialog → dashboard |
 | Every stack | 19 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Tauri 2, Flutter, Kotlin Compose, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack and that the recording isn't a blank window, and tours check their scene count |
 | Run live | The launcher with the session image built from this commit | pygame and Bounce Classic sessions; the allowlist, a reload returning to its session, the stream and sound through the one port, session passwords, and HTTPS through Caddy with the stream over `wss://` |
