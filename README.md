@@ -903,6 +903,14 @@ how the code is laid out, and how to add a stack (one file in
 [`src/stacks/`](./src/stacks) with three functions, a rule in
 [`detect.sh`](./src/lib/detect.sh), and a small fixture with a self-test job).
 
+### Contributors
+
+Everyone whose pull request has been merged into LiveNiro. New faces show up on their own after a merge, usually within a day.
+
+<a href="https://github.com/Kairo-2081/LiveNiro/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Kairo-2081/LiveNiro&max=120&columns=12" alt="LiveNiro contributors" />
+</a>
+
 ## License
 
 [MIT](./LICENSE) © Raian Rashid Mayel
