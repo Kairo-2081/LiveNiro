@@ -885,7 +885,7 @@ on GitHub's standard runners, like [Benchmarks](#benchmarks).
 
 | Metric | Now | Target | How to get there |
 | --- | --- | --- | --- |
-| Median job, clean runner to GIF | 63 s | **45 s** | Every job starts with `sudo apt-get update` before installing Xvfb, ffmpeg and xdotool, and that alone took about 15 s in each job of the measured run. Skip the update when the tools are already installed. Otherwise, cache the downloaded `.deb` files with `actions/cache`, so a repeat run installs offline. |
+| Median job, clean runner to GIF | 63 s | **45 s** | Every job starts by running `sudo apt-get update` and installing Xvfb, ffmpeg and xdotool: 13–16 s in each of the five jobs checked in the measured run. Skip the update when the tools are already installed. Otherwise, cache the downloaded `.deb` files with `actions/cache`, so a repeat run installs offline. |
 | Tauri job | 208 s | **90 s** | Rust compiled for 2 min 05 s even with the crate cache restored: the cache holds `~/.cargo/registry` but not the build output in `target/`. Cache `src-tauri/target` too, keyed on `Cargo.lock`. Then find out what fills the 33 s between the end of the build and the window appearing. |
 | Kotlin Compose and Flutter jobs | 116 s and 86 s | **under 75 s** | Both rebuild from scratch on every run. Cache the Gradle build output for Compose, and the `build/` folder for Flutter, the same way. |
 | Repository growth per re-record | about 1.8 MB on `main` | **0 on `main`** | Keep recordings on a branch of their own, replaced on each run, and point the README at it ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30)). |
