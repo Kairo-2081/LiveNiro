@@ -81,6 +81,8 @@ The recording lands in `.liveniro/` at the top of the git checkout (here,
   `info`/`warn`/`die` from `common.sh` for messages, and errors that say what to
   set (`die "No 'package main' found. Set 'run:'."`).
 - Error messages and docs use plain words: say what happened and what to do.
+- AI-assisted PRs are fine; you must be able to explain and maintain your change.
+  Answer review comments yourself, and say in the PR how you tested it.
 
 ## Where to start
 
