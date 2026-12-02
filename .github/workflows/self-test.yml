@@ -525,3 +525,19 @@ jobs:
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git commit -m "docs: refresh the gallery recordings ($WANT)"
           git push
+
+  # One check to require in branch protection: it passes only when every test job above passed.
+  # New jobs belong in its 'needs' list, so protection never has to be edited by hand.
+  all-passed:
+    name: Self-test passed
+    if: always()
+    needs: [pygame, igraphics, javafx, stacks, live]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every test job
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' >/dev/null \
+            || { echo "::error::At least one test job did not pass."; exit 1; }
