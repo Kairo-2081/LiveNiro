@@ -36,7 +36,7 @@ watch it, [Run live](#run-live) opens it in their browser.
 [At a glance](#at-a-glance) · [Will it work?](#will-it-work-for-my-project) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
 [Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Run live](#run-live) · [Options](#options) · [Recipes](#recipes) ·
-[Engineering](#engineering) · [Benchmarks](#benchmarks) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
+[Engineering](#engineering) · [Benchmarks](#benchmarks) · [Targets](#target-benchmarks) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
 
 </div>
 
@@ -877,6 +877,20 @@ REPO=you/LiveNiro ./scripts/ci-timings.sh
 
 It reads the job times from the GitHub API with the `gh` CLI, so the numbers come from real runs,
 not a local machine.
+
+## Target benchmarks
+
+Where the numbers should go next, and how. Job times are measured with `./scripts/ci-timings.sh`
+on GitHub's standard runners, like [Benchmarks](#benchmarks).
+
+| Metric | Now | Target | How to get there |
+| --- | --- | --- | --- |
+| Median job, clean runner to GIF | 63 s | **45 s** | Every job starts with `sudo apt-get update` before installing Xvfb, ffmpeg and xdotool, and that alone took about 15 s in each job of the measured run. Skip the update when the tools are already installed. Otherwise, cache the downloaded `.deb` files with `actions/cache`, so a repeat run installs offline. |
+| Tauri job | 208 s | **90 s** | Rust compiled for 2 min 05 s even with the crate cache restored: the cache holds `~/.cargo/registry` but not the build output in `target/`. Cache `src-tauri/target` too, keyed on `Cargo.lock`. Then find out what fills the 33 s between the end of the build and the window appearing. |
+| Kotlin Compose and Flutter jobs | 116 s and 86 s | **under 75 s** | Both rebuild from scratch on every run. Cache the Gradle build output for Compose, and the `build/` folder for Flutter, the same way. |
+| Repository growth per re-record | about 1.8 MB on `main` | **0 on `main`** | Keep recordings on a branch of their own, replaced on each run, and point the README at it ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30)). |
+| Recordings that pass while the app is frozen | 1 found so far (a Compose demo stuck on its first frame) | **0** | `expect text=…` reads the screen and fails the run when the expected text never appears ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), in review as #35). Use it in every fixture job. |
+| Run live: click to first frame | Not measured | **under 10 s with a warm cache** | Log the time from `/run` to the first VNC frame in the launcher, then trim the container start and the project build from there. |
 
 ## Limits
 
