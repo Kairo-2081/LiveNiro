@@ -36,7 +36,7 @@ watch it, [Run live](#run-live) opens it in their browser.
 [At a glance](#at-a-glance) · [Will it work?](#will-it-work-for-my-project) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
 [Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Run live](#run-live) · [Options](#options) · [Recipes](#recipes) ·
-[Engineering](#engineering) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
+[Engineering](#engineering) · [Benchmarks](#benchmarks) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
 
 </div>
 
@@ -848,6 +848,35 @@ LN_DURATION=10 LN_ACTIONS=$'wait 1\nkey space' bash ~/liveniro/src/liveniro.sh
 
 Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 `LN_WINDOW`, `LN_README` and so on.
+
+## Benchmarks
+
+How long LiveNiro adds to a workflow, per stack. Each time is a whole job on GitHub's standard
+Ubuntu runner, from a clean machine to a committed GIF: install the stack, build the test app,
+launch it, record, encode. Measured from the [Self-test run on `main` at `d3e8c94`](https://github.com/Kairo-2081/LiveNiro/actions/runs/46798461973),
+2 December 2026.
+
+| Time | Stacks |
+| --- | --- |
+| **41–50 s** | Godot 4 · tkinter · C console · Vite · Swing · Qt Widgets |
+| **53–68 s** | SDL2 · .NET console · Compose (web) · pygame · static site · Flask · Flask + Postgres · Go (Ebitengine) · JavaFX |
+| **74–96 s** | SFML · raylib (built from source) · Flutter · Python console · Rust (macroquad) · Electron |
+| **116–125 s** | Kotlin Compose Desktop · iGraphics tour of 8 scenes (Bounce Classic) |
+| **208 s** | Tauri (compiles the Rust backend and WebKitGTK bindings) |
+
+**Median 63 s across 24 recording jobs**, fastest 41 s, slowest 208 s. A second run of the same
+project is usually faster: LiveNiro caches SDKs, build outputs and package downloads between runs.
+
+### Run it yourself
+
+```bash
+./scripts/ci-timings.sh              # latest successful Self-test run on main
+./scripts/ci-timings.sh <run-id>     # any run, e.g. one on your fork
+REPO=you/LiveNiro ./scripts/ci-timings.sh
+```
+
+It reads the job times from the GitHub API with the `gh` CLI, so the numbers come from real runs,
+not a local machine.
 
 ## Limits
 
