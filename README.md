@@ -333,6 +333,7 @@ while it records. Coordinates are pixels from the top-left of your app's window.
 | `hold <key> <sec>` | Hold a key down |
 | `type <text>` | Type text |
 | `focus <title>` | Send the next keys to another window, such as a login dialog (the title is a regex) |
+| `expect text=<text> [sec]` | Wait up to `<sec>` (default 5) for `<text>` to appear on screen (OCR); fails the run on timeout — catches a frozen app or an error dialog instead of recording it as a pass |
 
 The pointer only appears in the recording when the script uses the mouse.
 
