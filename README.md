@@ -55,7 +55,7 @@ and re-records it every time you push, so the demo never goes stale.
 | | |
 | --- | --- |
 | **One file to add** | A short workflow file. No Dockerfile, no config file, no account anywhere. |
-| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, matplotlib), Rust, Go, .NET, Electron, Tauri, Flutter, Kotlin Compose, Godot and iGraphics are detected, built and started automatically. |
+| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, raylib, matplotlib), Rust, Go, .NET, Electron, Tauri, Flutter, Kotlin Compose, Godot and iGraphics are detected, built and started automatically. |
 | **Web apps** | Node (Vite, Next, React, Vue, Svelte, Angular, Astro, Express), Django, Flask, FastAPI, Streamlit, Gradio, Spring Boot, Laravel, PHP, Go/Rust/ASP.NET servers and static sites: the server is started, its port found, and the site recorded in Chrome, with an automatic tour of its pages if you write no script. |
 | **Databases included** | Postgres, MySQL, MariaDB, MongoDB and Redis are started when the app needs them, with `DATABASE_URL` and friends set; Docker Compose projects run exactly as their author runs them. |
 | **Console programs** | A C, C++, Python, Java, Rust, Go or .NET program with no GUI runs in a styled terminal window, and the script types its input: menus, quizzes and text games record too. |
@@ -66,7 +66,7 @@ and re-records it every time you push, so the demo never goes stale.
 | **Run live** | A self-hosted launcher lets visitors use the app in their browser: one container per visitor, only your repos, with seat and time limits, sound, a lighter stream for phones, and HTTPS from one setting. |
 | **Stays current** | Runs on every push and rewrites only its own block in your README. |
 | **Fast after the first run** | Gradle, Maven and pip downloads are cached; rate-limited downloads are retried. |
-| **Verified** | Every change is tested in CI: 2 real projects, 22 small apps (one per stack, databases and Compose included, each checked for a non-blank recording) and real Run live sessions through the launcher, over HTTPS too. |
+| **Verified** | Every change is tested in CI: 2 real projects, 26 small apps (one per stack, plus raylib from C, CMake, Python, Rust and Go; databases and Compose included; each checked for a non-blank recording) and real Run live sessions through the launcher, over HTTPS too. |
 
 ## Will it work for my project?
 
@@ -287,9 +287,9 @@ afterwards, so Gradle daemons and child processes never outlive the run.
 | **iGraphics**<br/><sub>C++ / OpenGL / GLUT</sub> | `iGraphics.h` in the repo | The project's own `build.sh` if it has a Linux branch, otherwise `g++` with GLUT, SDL2_mixer and FreeType | The built binary, from the project folder so relative asset paths work |
 | **JavaFX** | `openjfx` / `javafx` in `build.gradle(.kts)` or `pom.xml` | `./gradlew classes` or `mvn compile`, with the Java version read from your build file | `./gradlew run` or `mvn javafx:run` |
 | **java**<br/><sub>Swing / AWT</sub> | `.java` files that use `javax.swing` or `java.awt` | A Gradle `application`, `mvn compile`, or plain `javac` when there's no build tool | `./gradlew run`, `mvn exec:java`, or `java` on the class with `main()` (a Swing file and a class called `Main` win) |
-| **pygame** / **python**<br/><sub>pygame, tkinter, turtle, PyQt, PySide, pyglet, arcade, kivy, Dear PyGui</sub> | The library in `requirements.txt` / `pyproject.toml`, or an `import` of it | A fresh virtualenv on the distro Python; `requirements.txt` if there is one, plus anything the code imports that's missing; Tk and Qt system libraries when needed | `main.py`, `game.py`, `app.py` … or the script that opens a window or starts an event loop |
-| **cpp**<br/><sub>C / C++</sub> | `CMakeLists.txt`, a `.pro` file, a Makefile next to C/C++ sources, or sources that include SFML, SDL2, raylib, GLFW, GLUT or Qt | CMake, qmake or `make`; with no build system, `g++`/`gcc` on the sources with the detected libraries linked. Libraries come from Ubuntu, except raylib, and SFML when the code needs the other major version (2 vs 3); those are built from source | The `add_executable()` target, or the newest executable the build produced; `make run` as a last resort |
-| **rust** | `Cargo.toml` | `cargo build --release`; the X11/GL/ALSA libraries a GUI crate needs (bevy, egui/eframe, iced, macroquad, ggez, winit, slint, sdl2 …) | The first binary target. wgpu apps use its OpenGL backend. No GUI crate → terminal |
+| **pygame** / **python**<br/><sub>pygame, tkinter, turtle, PyQt, PySide, pyglet, arcade, kivy, Dear PyGui, raylib (pyray)</sub> | The library in `requirements.txt` / `pyproject.toml`, or an `import` of it | A fresh virtualenv on the distro Python; `requirements.txt` if there is one, plus anything the code imports that's missing; Tk and Qt system libraries when needed | `main.py`, `game.py`, `app.py` … or the script that opens a window or starts an event loop |
+| **cpp**<br/><sub>C / C++</sub> | `CMakeLists.txt`, a `.pro` file, a Makefile next to C/C++ sources, or sources that include SFML, SDL2, raylib, GLFW, GLUT or Qt | CMake, qmake or `make`; with no build system, `g++`/`gcc` on the sources with the detected libraries linked. Libraries come from Ubuntu, except raylib, and SFML when the code needs the other major version (2 vs 3); those are built from source. A project that downloads raylib itself (CMake `FetchContent`, as raylib's templates do) or bundles it (`add_subdirectory`) builds its own copy, so only raylib's system libraries are installed | The `add_executable()` target, or the newest executable the build produced; `make run` as a last resort |
+| **rust** | `Cargo.toml` | `cargo build --release`; the X11/GL/ALSA libraries a GUI crate needs (bevy, egui/eframe, iced, macroquad, ggez, winit, slint, sdl2 …), plus CMake and libclang for raylib-rs, which compiles raylib itself | The first binary target. wgpu apps use its OpenGL backend. No GUI crate → terminal |
 | **go** | `go.mod` | `go mod tidy` if there's no `go.sum`, then `go build` of the module root or the first `cmd/…`; cgo headers for Ebitengine, Fyne, raylib-go, Gio, GLFW, go-sdl2 | The built binary. No GUI module → terminal |
 | **dotnet** | a `.csproj` / `.fsproj` | `dotnet build -c Release`, installing the SDK the project targets if the runner lacks it | `dotnet run`. Avalonia, MonoGame, Raylib-cs, Silk.NET, OpenTK, Eto → window; otherwise terminal. WinForms/WPF stop with a clear "Windows only" error |
 | **electron** | `electron` in `package.json` | npm / pnpm / yarn install, then the `build` script if there is one | `npx electron .` without the sandbox or GPU |
@@ -678,7 +678,7 @@ the downloads; the first one waits for the full build.
 | `upload-artifact` | `true` | Also attach the files to the workflow run |
 | `cache` | `true` | Keep Gradle, Maven, pip, npm, Cargo, Go, NuGet and Godot downloads between runs |
 
-**Outputs:** `stack`, `gif`, `mp4`, `poster` (paths relative to the repo root); for tours also `scenes`, the number of scenes, with `gif` and `poster` pointing at the first scene and `mp4` at the full tour.
+**Outputs:** `stack`, `gif`, `mp4`, `poster` (paths relative to the repo root), `mode` (`window` when the app opened its own window, `terminal` when it ran as a console program); for tours also `scenes`, the number of scenes, with `gif` and `poster` pointing at the first scene and `mp4` at the full tour.
 
 ## Recipes
 
