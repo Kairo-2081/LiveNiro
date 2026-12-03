@@ -161,9 +161,39 @@ jobs:
               hold Right 2
           - fixture: raylib-plain
             stack: cpp
+            mode: window
             actions: |
               wait 1
               hold space 1.5
+          # raylib from CMake (FetchContent, like raylib's templates), Python, Rust and Go.
+          - fixture: raylib-cmake
+            stack: cpp
+            mode: window
+            actions: |
+              wait 1
+              hold Right 1
+              hold space 1.5
+          - fixture: raylib-python
+            stack: python
+            mode: window
+            actions: |
+              wait 1
+              hold Right 1
+              hold space 1.5
+          - fixture: raylib-rust
+            stack: rust
+            mode: window
+            actions: |
+              wait 1
+              hold Left 1.5
+              hold Right 1.5
+          - fixture: raylib-go
+            stack: go
+            mode: window
+            actions: |
+              wait 1
+              hold Left 1.5
+              hold Right 1.5
           - fixture: qt-widgets
             stack: cpp
             actions: |
@@ -334,6 +364,11 @@ jobs:
         run: |
           test "${{ steps.demo.outputs.stack }}" = "${{ matrix.stack }}" \
             || { echo "Expected stack ${{ matrix.stack }}, got '${{ steps.demo.outputs.stack }}'"; exit 1; }
+          # A game must open its own window, not be mistaken for a console program.
+          if [ -n "${{ matrix.mode }}" ]; then
+            test "${{ steps.demo.outputs.mode }}" = "${{ matrix.mode }}" \
+              || { echo "Expected a ${{ matrix.mode }} recording, got '${{ steps.demo.outputs.mode }}'"; exit 1; }
+          fi
           if [ -n "${{ matrix.min_scenes }}" ]; then
             test "${{ steps.demo.outputs.scenes }}" -ge "${{ matrix.min_scenes }}" \
               || { echo "Expected at least ${{ matrix.min_scenes }} scenes, got '${{ steps.demo.outputs.scenes }}'"; exit 1; }
