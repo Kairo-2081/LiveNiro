@@ -120,6 +120,9 @@ esac
 if [ "${STACK_TERMINAL:-0}" = 1 ]; then
   info "No GUI found: running it in a terminal window"
   RUN_CMD="$(terminal_command "$RUN_CMD")"
+  set_output mode terminal
+else
+  set_output mode window
 fi
 
 # Driver mode (web apps): the app's own driver plays the script and marks scenes, so it needs

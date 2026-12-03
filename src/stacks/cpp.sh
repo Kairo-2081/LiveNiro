@@ -30,7 +30,7 @@ cpp_detect_libs() {
     cpp_scan 'SDL_ttf' && { CPP_LIBS+=(sdl2-ttf); CPP_LDFLAGS+=(-lSDL2_ttf); }
     CPP_LDFLAGS+=(-lSDL2)
   fi
-  if cpp_scan 'raylib\.h|find_package\(\s*raylib'; then
+  if cpp_scan 'raylib\.h|raylib-cpp\.hpp|find_package\(\s*raylib|FetchContent_Declare\(\s*raylib'; then
     CPP_LIBS+=(raylib); CPP_LDFLAGS+=(-lraylib -lGL -lm -lpthread -ldl -lrt -lX11)
   fi
   if cpp_scan 'GL/glew\.h'; then CPP_LIBS+=(glew); CPP_LDFLAGS+=(-lGLEW); fi
@@ -91,9 +91,19 @@ cpp_install_sfml() {
 }
 
 # raylib is not packaged for Ubuntu: build the latest release from source and install it.
+# Projects that bring their own raylib (CMake FetchContent, as raylib's templates do, or a copy
+# added with add_subdirectory) only need the libraries raylib links against.
 cpp_install_raylib() {
   if pkg-config --exists raylib 2>/dev/null || [ -f /usr/local/include/raylib.h ]; then return 0; fi
   apt_install libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+  # grep -l | grep -q . : true only when a file matches (with no CMake files at all, xargs -r
+  # runs nothing and would report success).
+  if find_files . 3 'CMakeLists.txt' '*.cmake' | xargs -r grep -liE \
+      'FetchContent_Declare\(\s*raylib|GIT_REPOSITORY\s+\S*raysan5/raylib|add_subdirectory\(\s*\S*raylib' 2>/dev/null \
+      | grep -q .; then
+    info "The project builds its own raylib: skipping the system install"
+    return 0
+  fi
   info "Building raylib from source (it isn't packaged for Ubuntu)"
   rm -rf "$LN_TMP/raylib"
   retry_network git -c advice.detachedHead=false clone -q --depth 1 --branch 5.5 https://github.com/raysan5/raylib.git "$LN_TMP/raylib"
