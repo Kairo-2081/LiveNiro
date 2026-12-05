@@ -333,7 +333,7 @@ while it records. Coordinates are pixels from the top-left of your app's window.
 | `hold <key> <sec>` | Hold a key down |
 | `type <text>` | Type text |
 | `focus <title>` | Send the next keys to another window, such as a login dialog (the title is a regex) |
-| `expect text=<text> [sec]` | Wait up to `<sec>` (default 5) for `<text>` to appear on screen (OCR); fails the run on timeout — catches a frozen app or an error dialog instead of recording it as a pass |
+| `expect text=<text> [sec]` | Wait up to `<sec>` (default 5) for `<text>` to appear on screen (OCR); fails the run on timeout, so a frozen app or an error dialog fails instead of being recorded as a pass. Quote text with spaces: `expect text="Game Over" 10`. A malformed `expect` line fails the run before anything is built. Tesseract is installed during setup, never during the recording |
 
 The pointer only appears in the recording when the script uses the mouse.
 
@@ -890,7 +890,7 @@ on GitHub's standard runners, like [Benchmarks](#benchmarks).
 | Tauri job | 208 s | **90 s** | Rust compiled for 2 min 05 s even with the crate cache restored: the cache holds `~/.cargo/registry` but not the build output in `target/`. Cache `src-tauri/target` too, keyed on `Cargo.lock`. Then find out what fills the 33 s between the end of the build and the window appearing. |
 | Kotlin Compose and Flutter jobs | 116 s and 86 s | **under 75 s** | Both rebuild from scratch on every run. Cache the Gradle build output for Compose, and the `build/` folder for Flutter, the same way. |
 | Repository growth per re-record | about 1.8 MB on `main` | **0 on `main`** | Keep recordings on a branch of their own, replaced on each run, and point the README at it ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30)). |
-| Recordings that pass while the app is frozen | 1 found so far (a Compose demo stuck on its first frame) | **0** | `expect text=…` reads the screen and fails the run when the expected text never appears ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), in review as #35). Use it in every fixture job. |
+| Recordings that pass while the app is frozen | 1 found so far (a Compose demo stuck on its first frame) | **0** | `expect text=…` reads the screen and fails the run when the expected text never appears ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), shipped in #35). Next: use it in every fixture job. |
 | Run live: click to first frame | Not measured | **under 10 s with a warm cache** | Log the time from `/run` to the first VNC frame in the launcher, then trim the container start and the project build from there. |
 
 ## Limits
@@ -927,7 +927,7 @@ one version.
 
 Next, and open to contributions:
 
-- [ ] `expect text=…`: read the screen and fail the run when the app isn't showing what the script expected ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29))
+- [x] `expect text=…`: read the screen and fail the run when the app isn't showing what the script expected ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), #35)
 - [ ] Recordings on their own branch, so a project's history stops growing with every re-record ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30))
 - [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
