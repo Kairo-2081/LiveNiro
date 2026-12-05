@@ -73,13 +73,16 @@ The recording lands in `.liveniro/` at the top of the git checkout (here,
 ### Pull requests
 
 - Keep a PR to one change. A new stack with its fixture and CI job is one change.
-- The self-test runs on every pull request, on GitHub's own runners. A PR is
-  ready when it passes. Fixture jobs also fail when the last frame of a
+- The self-test runs on every pull request, on GitHub's own runners. A PR can
+  be merged once its **Self-test passed** check is green. If you add a job to
+  `self-test.yml`, add it to that check's `needs:` list too. Fixture jobs also fail when the last frame of a
   recording is blank.
 - Follow the style of the file you touch: `set -euo pipefail`-safe Bash,
   `info`/`warn`/`die` from `common.sh` for messages, and errors that say what to
   set (`die "No 'package main' found. Set 'run:'."`).
 - Error messages and docs use plain words: say what happened and what to do.
+- AI-assisted PRs are fine; you must be able to explain and maintain your change.
+  Answer review comments yourself, and say in the PR how you tested it.
 
 ## Where to start
 

@@ -4,11 +4,11 @@
 # fallbacks (console programs) come last.
 
 # Imports that mean "this Python project opens a window".
-PY_GUI_IMPORTS='pygame|pyglet|arcade|tkinter|Tkinter|turtle|customtkinter|ttkbootstrap|PyQt5|PyQt6|PySide2|PySide6|kivy|dearpygui|wx'
+PY_GUI_IMPORTS='pygame|pyglet|arcade|tkinter|Tkinter|turtle|customtkinter|ttkbootstrap|PyQt5|PyQt6|PySide2|PySide6|kivy|dearpygui|wx|pyray|raylib'
 # Python web frameworks.
 PY_WEB='Flask\(__name__|=\s*FastAPI\(|^\s*import\s+(streamlit|gradio)'
 # Includes / CMake packages that mean "this C or C++ project opens a window".
-CPP_GUI_MARKERS='SFML/|SDL2?/SDL\.h|<SDL\.h>|raylib\.h|GLFW/glfw3\.h|GL/glut\.h|GL/freeglut|<Q[A-Z][A-Za-z]+>|QApplication|QtWidgets|gtk/gtk\.h|<wx/|find_package\(\s*(SFML|SDL2|raylib|glfw3|GLUT|OpenGL|Qt[56]|GTK|wxWidgets)'
+CPP_GUI_MARKERS='SFML/|SDL2?/SDL\.h|<SDL\.h>|raylib\.h|raylib-cpp\.hpp|FetchContent_Declare\(\s*raylib|GLFW/glfw3\.h|GL/glut\.h|GL/freeglut|<Q[A-Z][A-Za-z]+>|QApplication|QtWidgets|gtk/gtk\.h|<wx/|find_package\(\s*(SFML|SDL2|raylib|glfw3|GLUT|OpenGL|Qt[56]|GTK|wxWidgets)'
 
 has_main_c() { find_files "$1" 3 '*.c' '*.cc' '*.cpp' '*.cxx' | xargs -r grep -lE '^\s*(int|void)\s+main\s*\(' 2>/dev/null | head -1 | grep -q .; }
 

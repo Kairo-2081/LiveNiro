@@ -14,6 +14,8 @@ stack_setup() {
       libgl1-mesa-dev libgl1-mesa-dri libegl1 libudev-dev "libasound2-dev" libwayland-dev libfontconfig1-dev \
       libvulkan1 mesa-vulkan-drivers
     if grep -qE '^\s*sdl2\s*=' Cargo.toml; then apt_install libsdl2-dev; fi
+    # The raylib crate compiles raylib itself with CMake and generates its bindings with bindgen.
+    if grep -qE '^\s*raylib(-sys)?\s*=' Cargo.toml; then apt_install cmake clang libclang-dev libxinerama-dev; fi
     if grep -qE '^\s*gtk4?\s*=|relm' Cargo.toml; then apt_install libgtk-4-dev libgtk-3-dev; fi
   else
     # shellcheck disable=SC2034  # read by liveniro.sh

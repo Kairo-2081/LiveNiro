@@ -13,6 +13,8 @@ stack_setup() {
       libxinerama-dev libxi-dev libxxf86vm-dev "libasound2-dev"
     if grep -q 'veandco/go-sdl2' go.mod; then apt_install libsdl2-dev libsdl2-image-dev libsdl2-mixer-dev libsdl2-ttf-dev; fi
     if grep -q 'gotk3' go.mod; then apt_install libgtk-3-dev; fi
+    # raylib-go builds GLFW with Wayland as well as X11 support, which needs these headers.
+    if grep -q 'gen2brain/raylib-go' go.mod; then apt_install libwayland-dev libxkbcommon-dev wayland-protocols; fi
   else
     # shellcheck disable=SC2034  # read by liveniro.sh
     STACK_TERMINAL=1

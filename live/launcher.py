@@ -496,7 +496,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, page("Run live", f"<h1>▶ LiveNiro · Run live</h1><p>{seats}</p>"
                                        "<p class=dim>Open a project with <code>/run?repo=owner/name</code>.</p>"))
         if url.path == "/healthz":
-            return self.send(200, "ok", "text/plain")
+            return self.send(200, "ok", "text/plain", headers={"Access-Control-Allow-Origin": "*"})
         if url.path == "/run":
             repo, path = q.get("repo", ""), q.get("path", "").strip("/")
             if not REPO_RE.match(repo) or not PATH_RE.match(path) or ".." in path:
@@ -552,6 +552,22 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, WAITING_PAGE.replace("{{OWNER}}", html.escape(owner)).replace("{{NAME}}", html.escape(name))
                              .replace("{{SID}}", sid).replace("{{MINUTES}}", str(TIMEOUT // 60)))
         return self.send(404, page("Not found", "<h1>Not found</h1>"))
+
+    def do_HEAD(self):
+        """Answer HEAD on the health check: uptime monitors and status badges (shields.io among them)
+        check with HEAD, and without this they got 501 and showed the launcher as offline."""
+        if urlparse(self.path).path == "/healthz":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", "2")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            return
+        self.send_response(405)
+        self.send_header("Allow", "GET")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def log_message(self, fmt, *args):
         sys.stderr.write("[launcher] " + (fmt % args) + "\n")

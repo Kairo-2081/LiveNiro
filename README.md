@@ -36,7 +36,7 @@ watch it, [Run live](#run-live) opens it in their browser.
 [At a glance](#at-a-glance) · [Will it work?](#will-it-work-for-my-project) · [Showcase](#showcase) · [Found by LiveNiro](#found-by-liveniro) ·
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Stacks](#supported-stacks) ·
 [Input scripts](#input-scripts) · [Web apps](#web-apps) · [Console programs](#console-programs) · [Tours](#tours-every-screen-every-level) · [Run live](#run-live) · [Options](#options) · [Recipes](#recipes) ·
-[Engineering](#engineering) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
+[Engineering](#engineering) · [Benchmarks](#benchmarks) · [Targets](#target-benchmarks) · [Status](#project-status-and-roadmap) · [Contributing](#contributing)
 
 </div>
 
@@ -55,7 +55,7 @@ and re-records it every time you push, so the demo never goes stale.
 | | |
 | --- | --- |
 | **One file to add** | A short workflow file. No Dockerfile, no config file, no account anywhere. |
-| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, matplotlib), Rust, Go, .NET, Electron, Tauri, Flutter, Kotlin Compose, Godot and iGraphics are detected, built and started automatically. |
+| **Zero-config stacks** | C and C++ (CMake, Make, qmake or plain sources with SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV), Java (JavaFX, Swing, AWT), Python (pygame, tkinter, Qt, pyglet, arcade, raylib, matplotlib), Rust, Go, .NET, Electron, Tauri, Flutter, Kotlin Compose, Godot and iGraphics are detected, built and started automatically. |
 | **Web apps** | Node (Vite, Next, React, Vue, Svelte, Angular, Astro, Express), Django, Flask, FastAPI, Streamlit, Gradio, Spring Boot, Laravel, PHP, Go/Rust/ASP.NET servers and static sites: the server is started, its port found, and the site recorded in Chrome, with an automatic tour of its pages if you write no script. |
 | **Databases included** | Postgres, MySQL, MariaDB, MongoDB and Redis are started when the app needs them, with `DATABASE_URL` and friends set; Docker Compose projects run exactly as their author runs them. |
 | **Console programs** | A C, C++, Python, Java, Rust, Go or .NET program with no GUI runs in a styled terminal window, and the script types its input: menus, quizzes and text games record too. |
@@ -66,7 +66,7 @@ and re-records it every time you push, so the demo never goes stale.
 | **Run live** | A self-hosted launcher lets visitors use the app in their browser: one container per visitor, only your repos, with seat and time limits, sound, a lighter stream for phones, and HTTPS from one setting. |
 | **Stays current** | Runs on every push and rewrites only its own block in your README. |
 | **Fast after the first run** | Gradle, Maven and pip downloads are cached; rate-limited downloads are retried. |
-| **Verified** | Every change is tested in CI: 2 real projects, 22 small apps (one per stack, databases and Compose included, each checked for a non-blank recording) and real Run live sessions through the launcher, over HTTPS too. |
+| **Verified** | Every change is tested in CI: 2 real projects, 26 small apps (one per stack, plus raylib from C, CMake, Python, Rust and Go; databases and Compose included; each checked for a non-blank recording) and real Run live sessions through the launcher, over HTTPS too. |
 
 ## Will it work for my project?
 
@@ -287,9 +287,9 @@ afterwards, so Gradle daemons and child processes never outlive the run.
 | **iGraphics**<br/><sub>C++ / OpenGL / GLUT</sub> | `iGraphics.h` in the repo | The project's own `build.sh` if it has a Linux branch, otherwise `g++` with GLUT, SDL2_mixer and FreeType | The built binary, from the project folder so relative asset paths work |
 | **JavaFX** | `openjfx` / `javafx` in `build.gradle(.kts)` or `pom.xml` | `./gradlew classes` or `mvn compile`, with the Java version read from your build file | `./gradlew run` or `mvn javafx:run` |
 | **java**<br/><sub>Swing / AWT</sub> | `.java` files that use `javax.swing` or `java.awt` | A Gradle `application`, `mvn compile`, or plain `javac` when there's no build tool | `./gradlew run`, `mvn exec:java`, or `java` on the class with `main()` (a Swing file and a class called `Main` win) |
-| **pygame** / **python**<br/><sub>pygame, tkinter, turtle, PyQt, PySide, pyglet, arcade, kivy, Dear PyGui</sub> | The library in `requirements.txt` / `pyproject.toml`, or an `import` of it | A fresh virtualenv on the distro Python; `requirements.txt` if there is one, plus anything the code imports that's missing; Tk and Qt system libraries when needed | `main.py`, `game.py`, `app.py` … or the script that opens a window or starts an event loop |
-| **cpp**<br/><sub>C / C++</sub> | `CMakeLists.txt`, a `.pro` file, a Makefile next to C/C++ sources, or sources that include SFML, SDL2, raylib, GLFW, GLUT or Qt | CMake, qmake or `make`; with no build system, `g++`/`gcc` on the sources with the detected libraries linked. Libraries come from Ubuntu, except raylib, and SFML when the code needs the other major version (2 vs 3); those are built from source | The `add_executable()` target, or the newest executable the build produced; `make run` as a last resort |
-| **rust** | `Cargo.toml` | `cargo build --release`; the X11/GL/ALSA libraries a GUI crate needs (bevy, egui/eframe, iced, macroquad, ggez, winit, slint, sdl2 …) | The first binary target. wgpu apps use its OpenGL backend. No GUI crate → terminal |
+| **pygame** / **python**<br/><sub>pygame, tkinter, turtle, PyQt, PySide, pyglet, arcade, kivy, Dear PyGui, raylib (pyray)</sub> | The library in `requirements.txt` / `pyproject.toml`, or an `import` of it | A fresh virtualenv on the distro Python; `requirements.txt` if there is one, plus anything the code imports that's missing; Tk and Qt system libraries when needed | `main.py`, `game.py`, `app.py` … or the script that opens a window or starts an event loop |
+| **cpp**<br/><sub>C / C++</sub> | `CMakeLists.txt`, a `.pro` file, a Makefile next to C/C++ sources, or sources that include SFML, SDL2, raylib, GLFW, GLUT or Qt | CMake, qmake or `make`; with no build system, `g++`/`gcc` on the sources with the detected libraries linked. Libraries come from Ubuntu, except raylib, and SFML when the code needs the other major version (2 vs 3); those are built from source. A project that downloads raylib itself (CMake `FetchContent`, as raylib's templates do) or bundles it (`add_subdirectory`) builds its own copy, so only raylib's system libraries are installed | The `add_executable()` target, or the newest executable the build produced; `make run` as a last resort |
+| **rust** | `Cargo.toml` | `cargo build --release`; the X11/GL/ALSA libraries a GUI crate needs (bevy, egui/eframe, iced, macroquad, ggez, winit, slint, sdl2 …), plus CMake and libclang for raylib-rs, which compiles raylib itself | The first binary target. wgpu apps use its OpenGL backend. No GUI crate → terminal |
 | **go** | `go.mod` | `go mod tidy` if there's no `go.sum`, then `go build` of the module root or the first `cmd/…`; cgo headers for Ebitengine, Fyne, raylib-go, Gio, GLFW, go-sdl2 | The built binary. No GUI module → terminal |
 | **dotnet** | a `.csproj` / `.fsproj` | `dotnet build -c Release`, installing the SDK the project targets if the runner lacks it | `dotnet run`. Avalonia, MonoGame, Raylib-cs, Silk.NET, OpenTK, Eto → window; otherwise terminal. WinForms/WPF stop with a clear "Windows only" error |
 | **electron** | `electron` in `package.json` | npm / pnpm / yarn install, then the `build` script if there is one | `npx electron .` without the sandbox or GPU |
@@ -679,7 +679,7 @@ the downloads; the first one waits for the full build.
 | `upload-artifact` | `true` | Also attach the files to the workflow run |
 | `cache` | `true` | Keep Gradle, Maven, pip, npm, Cargo, Go, NuGet and Godot downloads between runs |
 
-**Outputs:** `stack`, `gif`, `mp4`, `poster` (paths relative to the repo root); for tours also `scenes`, the number of scenes, with `gif` and `poster` pointing at the first scene and `mp4` at the full tour.
+**Outputs:** `stack`, `gif`, `mp4`, `poster` (paths relative to the repo root), `mode` (`window` when the app opened its own window, `terminal` when it ran as a console program); for tours also `scenes`, the number of scenes, with `gif` and `poster` pointing at the first scene and `mp4` at the full tour.
 
 ## Recipes
 
@@ -850,6 +850,49 @@ LN_DURATION=10 LN_ACTIONS=$'wait 1\nkey space' bash ~/liveniro/src/liveniro.sh
 Every input has an `LN_` environment variable: `LN_STACK`, `LN_RUN`,
 `LN_WINDOW`, `LN_README` and so on.
 
+## Benchmarks
+
+How long LiveNiro adds to a workflow, per stack. Each time is a whole job on GitHub's standard
+Ubuntu runner, from a clean machine to a committed GIF: install the stack, build the test app,
+launch it, record, encode. Measured from the [Self-test run on `main` at `d3e8c94`](https://github.com/Kairo-2081/LiveNiro/actions/runs/46798461973),
+2 December 2026.
+
+| Time | Stacks |
+| --- | --- |
+| **41–50 s** | Godot 4 · tkinter · C console · Vite · Swing · Qt Widgets |
+| **53–68 s** | SDL2 · .NET console · Compose (web) · pygame · static site · Flask · Flask + Postgres · Go (Ebitengine) · JavaFX |
+| **74–96 s** | SFML · raylib (built from source) · Flutter · Python console · Rust (macroquad) · Electron |
+| **116–125 s** | Kotlin Compose Desktop · iGraphics tour of 8 scenes (Bounce Classic) |
+| **208 s** | Tauri (compiles the Rust backend and WebKitGTK bindings) |
+
+**Median 63 s across 24 recording jobs**, fastest 41 s, slowest 208 s. A second run of the same
+project is usually faster: LiveNiro caches SDKs, build outputs and package downloads between runs.
+
+### Run it yourself
+
+```bash
+./scripts/ci-timings.sh              # latest successful Self-test run on main
+./scripts/ci-timings.sh <run-id>     # any run, e.g. one on your fork
+REPO=you/LiveNiro ./scripts/ci-timings.sh
+```
+
+It reads the job times from the GitHub API with the `gh` CLI, so the numbers come from real runs,
+not a local machine.
+
+## Target benchmarks
+
+Where the numbers should go next, and how. Job times are measured with `./scripts/ci-timings.sh`
+on GitHub's standard runners, like [Benchmarks](#benchmarks).
+
+| Metric | Now | Target | How to get there |
+| --- | --- | --- | --- |
+| Median job, clean runner to GIF | 63 s | **45 s** | Every job starts by running `sudo apt-get update` and installing Xvfb, ffmpeg and xdotool: 13–16 s in each of the five jobs checked in the measured run. Skip the update when the tools are already installed. Otherwise, cache the downloaded `.deb` files with `actions/cache`, so a repeat run installs offline. |
+| Tauri job | 208 s | **90 s** | Rust compiled for 2 min 05 s even with the crate cache restored: the cache holds `~/.cargo/registry` but not the build output in `target/`. Cache `src-tauri/target` too, keyed on `Cargo.lock`. Then find out what fills the 33 s between the end of the build and the window appearing. |
+| Kotlin Compose and Flutter jobs | 116 s and 86 s | **under 75 s** | Both rebuild from scratch on every run. Cache the Gradle build output for Compose, and the `build/` folder for Flutter, the same way. |
+| Repository growth per re-record | about 1.8 MB on `main` | **0 on `main`** | Keep recordings on a branch of their own, replaced on each run, and point the README at it ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30)). |
+| Recordings that pass while the app is frozen | 1 found so far (a Compose demo stuck on its first frame) | **0** | `expect text=…` reads the screen and fails the run when the expected text never appears ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), in review as #35). Use it in every fixture job. |
+| Run live: click to first frame | Not measured | **under 10 s with a warm cache** | Log the time from `/run` to the first VNC frame in the launcher, then trim the container start and the project build from there. |
+
 ## Limits
 
 - **Linux only.** The project has to build and run on Ubuntu. Windows-only code
@@ -903,6 +946,14 @@ LiveNiro is looking for testers and developers ([#32](https://github.com/Kairo-2
 how the code is laid out, and how to add a stack (one file in
 [`src/stacks/`](./src/stacks) with three functions, a rule in
 [`detect.sh`](./src/lib/detect.sh), and a small fixture with a self-test job).
+
+### Contributors
+
+Everyone whose pull request has been merged into LiveNiro. New faces show up on their own after a merge, usually within a day.
+
+<a href="https://github.com/Kairo-2081/LiveNiro/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=Kairo-2081/LiveNiro&max=120&columns=12" alt="LiveNiro contributors" />
+</a>
 
 ## License
 
