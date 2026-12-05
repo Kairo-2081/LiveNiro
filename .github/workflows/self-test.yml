@@ -382,6 +382,53 @@ jobs:
           print(f"last frame: {shades} shades of grey, spread {spread:.1f}")
           assert shades >= 8 and spread >= 4, "the recording looks blank"'
 
+  # `expect text=...`: the script waits for real on-screen text (OCR) and fails the run when it never shows.
+  expect:
+    name: expect text= (tkinter-app)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          path: test/fixtures/tkinter-app
+          name: tkinter-expect
+          duration: "8"
+          actions: |
+            expect text="Reading list"
+            type Atomic Habits
+            key Return
+            expect text="Atomic Habits" 10
+          readme: ""
+          commit: "false"
+      - id: expect-fail
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/tkinter-app
+          name: tkinter-expect-fail
+          duration: "4"
+          actions: |
+            expect text=ThisIsNotOnScreen 2
+          readme: ""
+          commit: "false"
+      # A typo in an 'expect' line must fail the run too, not quietly turn the check off.
+      - id: expect-typo
+        continue-on-error: true
+        uses: ./
+        with:
+          path: test/fixtures/tkinter-app
+          name: tkinter-expect-typo
+          duration: "4"
+          actions: |
+            expect Reading list
+          readme: ""
+          commit: "false"
+      - name: Check the bad expect and the typo both failed as they should
+        if: always()
+        run: |
+          [ "${{ steps.expect-fail.outcome }}" = "failure" ] || { echo "expected the bad expect step to fail"; exit 1; }
+          [ "${{ steps.expect-typo.outcome }}" = "failure" ] || { echo "expected the malformed expect step to fail"; exit 1; }
+
   # Run live: build the session image, start the real launcher, open a project through it, and
   # check that the stream comes up behind a password and the allowlist turns other repos away.
   live:
@@ -571,7 +618,7 @@ jobs:
   all-passed:
     name: Self-test passed
     if: always()
-    needs: [pygame, igraphics, javafx, stacks, live]
+    needs: [pygame, igraphics, javafx, stacks, expect, live]
     runs-on: ubuntu-latest
     steps:
       - name: Check every test job

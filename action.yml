@@ -37,7 +37,7 @@ inputs:
     description: |
       Input script played while recording, one command per line.
       Coordinates are relative to the app window. Commands:
-      wait <sec> | click <x> <y> | move <x> <y> | key <name> | hold <key> <sec> | type <text>
+      wait <sec> | click <x> <y> | move <x> <y> | key <name> | hold <key> <sec> | type <text> | expect text=<text> [sec]
     default: ""
   scenes:
     description: |
