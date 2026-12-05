@@ -97,6 +97,8 @@ fi
 # 3. Set up and build
 group "Set up $stack"
 stack_setup
+expect_setup "$LN_ACTIONS"
+expect_setup "$LN_SCENES"
 if [ -n "$LN_SETUP" ]; then bash -euo pipefail -c "$LN_SETUP"; fi
 endgroup
 

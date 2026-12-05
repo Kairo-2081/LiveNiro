@@ -25,8 +25,8 @@ run_action() {
   [ -z "$line" ] && return 0
   # 'expect' takes a free-form value (possibly quoted, with spaces), so it is
   # parsed on its own instead of the generic whitespace split below.
-  if [[ "$line" =~ ^expect[[:space:]]+(.+)$ ]]; then
-    expect_command "${BASH_REMATCH[1]}" "$n"
+  if [[ "$line" =~ ^expect([[:space:]]+(.*))?$ ]]; then
+    expect_command "${BASH_REMATCH[2]:-}" "$n"
     return $?
   fi
   read -r cmd a b c <<<"$line"
@@ -46,17 +46,48 @@ run_action() {
 
 # expect_command <rest> <line number> : parse 'expect text=<text> [seconds]' and wait for it.
 # The text may be quoted when it has spaces: expect text="Game Over" 10.
-expect_command() {
-  local rest="$1" n="$2" want timeout
+expect_parse() {
+  local rest="$1"
   if [[ "$rest" =~ ^text=\"([^\"]*)\"([[:space:]]+([0-9]+(\.[0-9]+)?))?$ ]]; then
-    want="${BASH_REMATCH[1]}"; timeout="${BASH_REMATCH[3]:-5}"
+    EXPECT_WANT="${BASH_REMATCH[1]}"; EXPECT_TIMEOUT="${BASH_REMATCH[3]:-5}"
   elif [[ "$rest" =~ ^text=([^[:space:]]+)([[:space:]]+([0-9]+(\.[0-9]+)?))?$ ]]; then
-    want="${BASH_REMATCH[1]}"; timeout="${BASH_REMATCH[3]:-5}"
+    EXPECT_WANT="${BASH_REMATCH[1]}"; EXPECT_TIMEOUT="${BASH_REMATCH[3]:-5}"
   else
-    warn "Input script line $n: bad 'expect' syntax (want: expect text=<text> [seconds])"
-    return 0
+    return 1
   fi
-  expect_text "$want" "$timeout" "$n"
+  [ -n "$EXPECT_WANT" ]
+}
+
+# A typo must not quietly turn the check off: that is the failure 'expect' exists to catch.
+expect_syntax_error() {
+  die "Input script line $1: can't read 'expect${2:+ $2}'. Write it as: expect text=Dashboard, or expect text=\"Game Over\" 10"
+}
+
+expect_command() {
+  local rest="$1" n="$2"
+  expect_parse "$rest" || expect_syntax_error "$n" "$rest"
+  expect_text "$EXPECT_WANT" "$EXPECT_TIMEOUT" "$n"
+}
+
+# expect_setup <script text> : install Tesseract before the app starts when the script uses
+# 'expect', so the install never runs during the recording. expect_text keeps its own check as
+# a fallback.
+expect_setup() {
+  grep -qE '^[[:space:]]*expect([[:space:]]|$)' <<<"$1" || return 0
+  # Check every 'expect' line now, so a typo fails in seconds instead of after the build.
+  local line n=0
+  while IFS= read -r line || [ -n "$line" ]; do
+    n=$((n + 1))
+    line="$(sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//' <<<"$line")"
+    if [[ "$line" =~ ^expect([[:space:]]+(.*))?$ ]]; then
+      local rest="${BASH_REMATCH[2]:-}"   # expect_parse runs its own match, which resets BASH_REMATCH
+      expect_parse "$rest" || expect_syntax_error "$n" "$rest"
+    fi
+  done <<<"$1"
+  command -v tesseract >/dev/null 2>&1 && return 0
+  info "The input script uses 'expect': installing Tesseract (OCR)"
+  apt_install tesseract-ocr
+  command -v tesseract >/dev/null 2>&1 || die "'expect' needs Tesseract, which could not be installed"
 }
 
 # expect_text <text> <timeout> <line number> : wait up to <timeout>s for <text> to
