@@ -37,6 +37,7 @@ start_display() {
     sleep 0.5
   done
   xdpyinfo >/dev/null 2>&1 || die "The virtual screen did not start within 30s."
+  [ "${LN_LIVE:-0}" != 1 ] || live_show_pointer
   SCREEN_W="${screen%x*}"; SCREEN_H="${screen#*x}"
   export SCREEN_W SCREEN_H
   # Software rendering: CI machines have no GPU.

@@ -16,6 +16,15 @@ live_have_xvnc() {
   has_cmd Xvnc
 }
 
+# live_show_pointer : give the screen a mouse pointer. An X server shows none until an app sets
+# one, and many never do (raylib, GLFW and SDL games keep the default), so visitors saw no
+# pointer at all. This sets the default arrow, which such apps then show; apps that set
+# their own pointer, or hide it, still do.
+live_show_pointer() {
+  has_cmd xsetroot || apt_install x11-xserver-utils >/dev/null 2>&1 || true
+  xsetroot -cursor_name left_ptr 2>/dev/null || warn "Couldn't set the mouse pointer: visitors may not see it"
+}
+
 # live_fit_screen : with Xvnc, put the app's window in the corner and make the screen exactly its
 # size, so visitors see the app and nothing around it (what x11vnc's -clip did).
 live_fit_screen() {
