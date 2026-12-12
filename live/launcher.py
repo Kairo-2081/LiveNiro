@@ -19,6 +19,8 @@ Standard library only. Configure with environment variables:
   LIVE_BUILD_TIMEOUT seconds a session may spend cloning and building (default 900)
   LIVE_CPUS          CPUs per session (default 2)
   LIVE_MEMORY        memory per session (default 4g)
+  LIVE_MAX_SCREEN    largest screen a session gets, e.g. 1600x900 (default 1280x800; 0 for no limit).
+                     A workflow's larger screen is scaled down to fit, so games draw and stream faster
   LIVE_SESSION_URL   where visitors are sent once the app is up; {sid}, {host}, {port} and
                      {password} are filled in. The default serves it through this launcher.
   LIVE_SESSION_BIND  address session ports listen on (default 127.0.0.1; 0.0.0.0 exposes them)
@@ -64,6 +66,7 @@ TIMEOUT = int(os.environ.get("LIVE_TIMEOUT", "600"))
 BUILD_TIMEOUT = int(os.environ.get("LIVE_BUILD_TIMEOUT", "900"))
 CPUS = os.environ.get("LIVE_CPUS", "2")
 MEMORY = os.environ.get("LIVE_MEMORY", "4g")
+MAX_SCREEN = os.environ.get("LIVE_MAX_SCREEN", "").strip()
 DOCKER = os.environ.get("LIVE_DOCKER", "docker")
 SESSION_URL = os.environ.get(
     "LIVE_SESSION_URL",
@@ -192,6 +195,8 @@ def start(repo, path, viewer="desktop"):
     ]
     if path:
         args += ["-e", f"LIVE_PATH={path}"]
+    if MAX_SCREEN:
+        args += ["-e", f"LN_LIVE_MAX_SCREEN={MAX_SCREEN}"]
     # The session script from this checkout, so a launcher update takes effect without
     # waiting for a new image.
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "session.sh")

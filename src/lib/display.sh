@@ -23,6 +23,10 @@ start_display() {
       chmod 600 "$LN_TMP/vncpass"
       sec=(-SecurityTypes VncAuth -PasswordFile "$LN_TMP/vncpass")
     fi
+    local fit
+    fit="$(live_screen "$screen")"
+    [ "$fit" = "$screen" ] || info "Live screen $fit instead of $screen, so the app draws and streams faster"
+    screen="$fit"
     Xvnc "$DISPLAY" -geometry "$screen" -depth 24 -rfbport 5900 -localhost -nolisten tcp \
       -AlwaysShared -AcceptSetDesktopSize=0 "${sec[@]}" >"$LN_TMP/xvfb.log" 2>&1 &
     export LIVE_XVNC=1

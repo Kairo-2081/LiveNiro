@@ -634,6 +634,7 @@ there is no shell, and console programs only read a line. Each session gets:
 | `LIVE_TIMEOUT` | `600` | Seconds each visitor gets once the app is up |
 | `LIVE_BUILD_TIMEOUT` | `900` | Seconds a session may spend building |
 | `LIVE_CPUS` / `LIVE_MEMORY` | `2` / `4g` | Limits per session |
+| `LIVE_MAX_SCREEN` | `1280x800` | Largest screen a session gets. A workflow's larger `screen` is scaled down to fit, keeping its shape, so games draw and stream faster; `0` for no limit |
 | `LIVE_PORTS` | `6100-6119` | Local ports for sessions; only the launcher talks to them |
 | `LIVE_DOMAIN` | *(none)* | Serve HTTPS on this domain through the bundled Caddy (Linux server; ports 80 and 443). `localhost` uses Caddy's own test certificate |
 | `LIVE_EMAIL` | *(none)* | Optional address for Let's Encrypt's expiry notices |
@@ -643,7 +644,9 @@ there is no shell, and console programs only read a line. Each session gets:
 | `LIVE_IMAGE` | `ghcr.io/kairo-2081/liveniro-live:latest` | The session image (`live/Dockerfile`) |
 
 A session uses the same `stack`, `path`, `setup`, `build`, `run`, `services` and
-`screen` as your LiveNiro workflow step, so whatever records in CI runs live.
+`screen` as your LiveNiro workflow step, so whatever records in CI runs live. A `screen`
+larger than `LIVE_MAX_SCREEN` is scaled down for live sessions: a raylib game that draws
+28-35 frames a second at 1920x1080 on 2 CPUs draws 58-60 at 1280x720.
 Dependency caches (Maven, Gradle, npm, pip) are kept per repo, so later visitors skip
 the downloads; the first one waits for the full build.
 
