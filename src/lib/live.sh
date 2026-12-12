@@ -16,13 +16,40 @@ live_have_xvnc() {
   has_cmd Xvnc
 }
 
+# live_screen <WxH> : the screen size for a live session. Every pixel is drawn in software on
+# the session's few CPUs and then sent over the visitor's link, so a large screen makes a game
+# slow and the stream heavy: a raylib game drew 28-35 frames a second at 1920x1080 on 2 CPUs
+# and 58-60 at 1280x720. A screen larger than LN_LIVE_MAX_SCREEN (default 1280x800) is scaled
+# down to fit it, keeping its shape. Apps that size themselves to the screen draw smaller;
+# a window that is still larger gets a larger screen from live_fit_screen. 0 turns this off.
+live_screen() {
+  local want="$1" max="${LN_LIVE_MAX_SCREEN:-1280x800}" w h mw mh
+  w="${want%x*}"; h="${want#*x}"; mw="${max%x*}"; mh="${max#*x}"
+  if [ "$max" = 0 ] || ! [[ "$w$h$mw$mh" =~ ^[0-9]+$ ]] || { [ "$w" -le "$mw" ] && [ "$h" -le "$mh" ]; }; then
+    echo "$want"; return 0
+  fi
+  if [ $((w * mh)) -gt $((h * mw)) ]; then h=$((h * mw / w)); w=$mw; else w=$((w * mh / h)); h=$mh; fi
+  echo "$((w / 2 * 2))x$((h / 2 * 2))"
+}
+
+# live_show_pointer : give the screen a mouse pointer. An X server shows none until an app sets
+# one, and many never do (raylib, GLFW and SDL games keep the default), so visitors saw no
+# pointer at all. This sets the default arrow, which such apps then show; apps that set
+# their own pointer, or hide it, still do.
+live_show_pointer() {
+  has_cmd xsetroot || apt_install x11-xserver-utils >/dev/null 2>&1 || true
+  xsetroot -cursor_name left_ptr 2>/dev/null || warn "Couldn't set the mouse pointer: visitors may not see it"
+}
+
 # live_fit_screen : with Xvnc, put the app's window in the corner and make the screen exactly its
-# size, so visitors see the app and nothing around it (what x11vnc's -clip did).
+# size, so visitors see the app and nothing around it (what x11vnc's -clip did). A window larger
+# than the screen (live_screen may have made the screen smaller) gets a screen its size.
 live_fit_screen() {
   [ "${LIVE_XVNC:-0}" = 1 ] && [ -n "${WIN:-}" ] || return 0
-  local box w h out mode
-  box="$(window_box "$WIN")" || return 0
-  read -r _ _ w h <<<"$box"
+  local info w h out mode
+  info="$(xwi -id "$WIN" 2>/dev/null)" || return 0
+  w="$(awk '/^ *Width:/ {print $NF}' <<<"$info")"; w=$((w / 2 * 2))
+  h="$(awk '/^ *Height:/ {print $NF}' <<<"$info")"; h=$((h / 2 * 2))
   [ "${w:-0}" -ge 200 ] && [ "${h:-0}" -ge 150 ] || return 0
   xdotool windowmove "$WIN" 0 0 2>/dev/null || true
   has_cmd xrandr || apt_install x11-xserver-utils >/dev/null 2>&1 || return 0
@@ -30,7 +57,11 @@ live_fit_screen() {
   mode="${w}x${h}"
   xrandr --newmode "$mode" 0 "$w" 0 0 0 "$h" 0 0 0 >/dev/null 2>&1 || true
   xrandr --addmode "$out" "$mode" >/dev/null 2>&1 || true
-  xrandr --output "$out" --mode "$mode" >/dev/null 2>&1 || warn "Couldn't fit the screen to the window"
+  if xrandr --output "$out" --mode "$mode" >/dev/null 2>&1; then
+    SCREEN_W="$w"; SCREEN_H="$h"
+  else
+    warn "Couldn't fit the screen to the window"
+  fi
 }
 
 # live_audio_start : a PulseAudio server with a silent "speaker" the app can play into. Its sound

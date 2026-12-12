@@ -23,6 +23,10 @@ start_display() {
       chmod 600 "$LN_TMP/vncpass"
       sec=(-SecurityTypes VncAuth -PasswordFile "$LN_TMP/vncpass")
     fi
+    local fit
+    fit="$(live_screen "$screen")"
+    [ "$fit" = "$screen" ] || info "Live screen $fit instead of $screen, so the app draws and streams faster"
+    screen="$fit"
     Xvnc "$DISPLAY" -geometry "$screen" -depth 24 -rfbport 5900 -localhost -nolisten tcp \
       -AlwaysShared -AcceptSetDesktopSize=0 "${sec[@]}" >"$LN_TMP/xvfb.log" 2>&1 &
     export LIVE_XVNC=1
@@ -37,6 +41,7 @@ start_display() {
     sleep 0.5
   done
   xdpyinfo >/dev/null 2>&1 || die "The virtual screen did not start within 30s."
+  [ "${LN_LIVE:-0}" != 1 ] || live_show_pointer
   SCREEN_W="${screen%x*}"; SCREEN_H="${screen#*x}"
   export SCREEN_W SCREEN_H
   # Software rendering: CI machines have no GPU.

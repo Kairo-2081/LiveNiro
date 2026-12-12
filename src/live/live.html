@@ -26,6 +26,8 @@ const base = location.pathname.replace(/[^/]*$/, "");          // e.g. /s/<sessi
 const screen = document.getElementById("screen");
 const vnc = new URLSearchParams(params);
 vnc.set("path", base.slice(1) + "websockify?token=vnc");
+// An app that hides the mouse pointer still gets a small dot, so visitors can see where they point.
+if (!vnc.has("show_dot")) vnc.set("show_dot", "1");
 screen.src = "vnc.html?" + vnc;
 
 // Sound: raw 16-bit mono PCM at 24 kHz over a WebSocket, played back through Web Audio. Browsers
