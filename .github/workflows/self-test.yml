@@ -15,7 +15,7 @@ jobs:
     name: pygame fixture
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./
         with:
           path: test/fixtures/pygame-bouncer
@@ -32,8 +32,8 @@ jobs:
     name: iGraphics tour (Bounce Classic)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           repository: Kairo-2081/Bounce-Classic
           path: projects/bounce-classic
@@ -113,8 +113,8 @@ jobs:
     name: JavaFX (LibraryManager)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           repository: Kairo-2081/LibraryManager
           path: projects/library-manager
@@ -348,7 +348,7 @@ jobs:
               hold Left 1.5
               hold Right 2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: demo
         uses: ./
         with:
@@ -387,7 +387,7 @@ jobs:
     name: expect text= (tkinter-app)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ./
         with:
           path: test/fixtures/tkinter-app
@@ -435,7 +435,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build the session image
         run: docker build -q -f live/Dockerfile -t liveniro-live .
       - name: Start the launcher
@@ -573,7 +573,7 @@ jobs:
       - if: always()
         run: docker logs "liveniro-live-${SID:-none}" 2>&1 | tail -40; tail -20 launcher.log; tail -20 launcher-https.log 2>/dev/null; docker logs liveniro-caddy 2>&1 | tail -20 || true
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: live-session
           path: live.png
@@ -589,8 +589,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           pattern: liveniro-*
           path: recordings

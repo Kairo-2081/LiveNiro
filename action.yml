@@ -126,7 +126,7 @@ runs:
 
     - name: Restore dependency cache
       if: inputs.cache == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: |
           ~/.gradle/caches
@@ -175,7 +175,7 @@ runs:
 
     - name: Upload demo artifact
       if: inputs.upload-artifact == 'true'
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: liveniro-${{ inputs.name }}
         path: ${{ inputs.output-dir }}
