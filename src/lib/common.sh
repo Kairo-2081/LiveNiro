@@ -85,7 +85,8 @@ find_files() {
 }
 
 # retry_network <cmd...> : run a command; if it fails with what looks like a network or rate-limit
-# error (HTTP 429, 5xx from a package server, timeouts, resets), wait and try again.
+# error (HTTP 429, 5xx from a package server, timeouts, resets, dropped HTTP/2 streams such as
+# Go's checksum database answering "stream error ... INTERNAL_ERROR"), wait and try again.
 # Other failures (compile errors, missing files) fail at once: retrying them only wastes time.
 retry_network() {
   local attempt=1 max=3 delay="${LN_RETRY_DELAY:-20}" log rc
@@ -97,7 +98,7 @@ retry_network() {
     set -e
     [ "$rc" -eq 0 ] && return 0
     if [ "$attempt" -ge "$max" ] || ! grep -qiE \
-      '429|too many requests|50[234] |bad gateway|service unavailable|gateway time-?out|timed? ?out|connection (reset|refused)|could not (get|head|resolve host)|temporary failure in name resolution|read error|unexpected end of file|ReadTimeoutError|ConnectionError' \
+      '429|too many requests|50[234] |bad gateway|service unavailable|gateway time-?out|timed? ?out|connection (reset|refused)|could not (get|head|resolve host)|temporary failure in name resolution|read error|unexpected end of file|unexpected EOF|stream error|INTERNAL_ERROR|TLS handshake|ReadTimeoutError|ConnectionError' \
       "$log"; then
       return "$rc"
     fi
