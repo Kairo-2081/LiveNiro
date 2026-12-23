@@ -18,7 +18,7 @@ java_main_class() {
     grep -qE 'javax\.swing|java\.awt|JFrame' "$f" && score=$((score + 2))
     case "$cls" in Main|App|Application|Launcher) score=$((score + 1)) ;; esac
     best="$(printf '%s\n%d\t%s' "$best" "$score" "$fq")"
-  done < <(find_files . 8 '*.java' | grep -vE '/(test|tests)/')
+  done < <(find_files . 8 '*.java' | { grep -vE '/(test|tests)/' || true; })
   sort -rn <<<"$best" | sed '/^$/d' | head -1 | cut -f2
 }
 
@@ -55,7 +55,7 @@ stack_build() {
       ;;
     plain)
       local srcs=()
-      mapfile -t srcs < <(find_files . 8 '*.java' | grep -vE '/(test|tests)/')
+      mapfile -t srcs < <(find_files . 8 '*.java' | { grep -vE '/(test|tests)/' || true; })
       [ ${#srcs[@]} -gt 0 ] || die "No .java files found."
       rm -rf "$JAVA_CLASSES"; mkdir -p "$JAVA_CLASSES"
       info "Compiling ${#srcs[@]} Java file(s)"
