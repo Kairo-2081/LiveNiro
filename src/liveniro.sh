@@ -5,6 +5,10 @@ set -Eeuo pipefail
 # Never exit silently: say which step stopped the run (set -E carries this into functions).
 on_error() {
   local code=$? where="${BASH_SOURCE[1]:-liveniro.sh}"
+  # set -E also fires this trap where errexit is off: inside $(...) (bash drops -e there) and
+  # between `set +e` and `set -e`. A failure there does not stop the run (a lookup that finds
+  # nothing, a retry), so reporting "Stopped at" would put a false error on a run that passes.
+  case $- in *e*) ;; *) return 0 ;; esac
   where="${where##*/src/}"
   if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
     echo "::error title=LiveNiro::Stopped at $where line $1 (exit $code): $2" >&2

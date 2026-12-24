@@ -221,7 +221,7 @@ cpp_build_sources() {
     grep -qE '^\s*(int|void)\s+main\s*\(' "$f" && continue
     srcs+=("$f")
     case "$f" in *.cc|*.cpp|*.cxx) cxx=1 ;; esac
-  done < <(find_files . 3 '*.c' '*.cc' '*.cpp' '*.cxx' | grep -v "^$dir/[^/]*$" | sort)
+  done < <(find_files . 3 '*.c' '*.cc' '*.cpp' '*.cxx' | { grep -v "^$dir/[^/]*$" || true; } | sort)
   mkdir -p "$(dirname "$out")"
   info "Compiling ${#srcs[@]} source file(s), entry $main"
   local inc=(-I. -I"$dir")
