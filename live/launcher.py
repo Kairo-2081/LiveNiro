@@ -126,9 +126,10 @@ def fetch_previews(repo):
         with urllib.request.urlopen(req, timeout=10) as r:
             for item in json.load(r):
                 name = item.get("name", "")
-                if name.endswith(".gif") and item.get("download_url"):
+                url = item.get("download_url") or ""
+                if name.endswith(".gif") and url.startswith("https://"):
                     words = re.sub(r"^.*?-\d+-", "", name[:-4]).replace("-", " ")
-                    found.append((item["download_url"], words[:1].upper() + words[1:]))
+                    found.append((url, words[:1].upper() + words[1:]))
     except (OSError, ValueError):
         pass
     previews[repo.lower()] = (time.time(), sorted(found))
@@ -393,9 +394,18 @@ function show(i) {
 function showSlides(list) {
   if (slides.length || !list.length) return;
   slides = list;
-  $("frame").innerHTML = list.map((p, i) => `<img src="${p.url}" alt="${p.caption}" class="${i ? "" : "on"}">`).join("");
-  $("dots").innerHTML = list.map((p, i) => `<button class="${i ? "" : "on"}" aria-label="Show ${p.caption}"></button>`).join("");
-  [...$("dots").children].forEach((b, i) => b.onclick = () => { show(i); clearInterval(rotator); rotator = setInterval(() => show((slide + 1) % slides.length), 6000); });
+  // Captions come from file names in the repo, so they go in as text, never as HTML.
+  list.forEach((p, i) => {
+    const img = document.createElement("img");
+    img.src = p.url; img.alt = p.caption;
+    if (!i) img.className = "on";
+    $("frame").appendChild(img);
+    const b = document.createElement("button");
+    b.setAttribute("aria-label", "Show " + p.caption);
+    if (!i) b.className = "on";
+    b.onclick = () => { show(i); clearInterval(rotator); rotator = setInterval(() => show((slide + 1) % slides.length), 6000); };
+    $("dots").appendChild(b);
+  });
   $("cap").textContent = list[0].caption;
   $("preview").style.display = "block";
   rotator = setInterval(() => show((slide + 1) % slides.length), 6000);
