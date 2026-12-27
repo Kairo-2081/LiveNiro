@@ -214,7 +214,7 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: Kairo-2081/LiveNiro@v0
 ```
 
