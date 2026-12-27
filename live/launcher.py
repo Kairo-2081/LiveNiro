@@ -203,11 +203,25 @@ def start(repo, path, viewer="desktop"):
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "session.sh")
     if os.path.isfile(here):
         args += ["-v", f"{here}:/opt/liveniro/live/session.sh:ro"]
-    r = docker(*args, IMAGE, timeout=300)
-    if r.returncode != 0:
+    try:
+        r = docker(*args, IMAGE, timeout=300)
+    except subprocess.TimeoutExpired:
+        # A slow image pull or a busy Docker. Without this the session stayed "starting" for good:
+        # the reaper skips those, so the seat was never given back and the container, if Docker
+        # made it after all, was never stopped.
+        r = None
+    if r is None or r.returncode != 0:
         with lock:
             sessions.pop(sid, None)
-        print(r.stderr, file=sys.stderr)
+        if r is None:
+            print(f"[launcher] docker run for {repo} took longer than 5 minutes; giving the seat back",
+                  file=sys.stderr)
+            try:
+                docker("rm", "-f", PREFIX + sid, timeout=60)
+            except subprocess.TimeoutExpired:
+                pass  # main() clears labelled leftovers on the next start
+        else:
+            print(r.stderr, file=sys.stderr)
         return None, "The session could not be started."
     sessions[sid]["starting"] = False
     threading.Thread(target=fetch_previews, args=(repo,), daemon=True).start()
@@ -218,11 +232,35 @@ def stop(sid, why="The session's time is up."):
     with lock:
         s = sessions.pop(sid, None)
     if s:
-        logs = docker("logs", "--tail", "25", s["container"], timeout=15)
-        ended[sid] = (time.time(), why, (logs.stdout + logs.stderr)[-4000:])
-        docker("rm", "-f", s["container"], timeout=60)
+        try:
+            logs = docker("logs", "--tail", "25", s["container"], timeout=15)
+            tail = (logs.stdout + logs.stderr)[-4000:]
+        except subprocess.TimeoutExpired:
+            tail = ""
+        ended[sid] = (time.time(), why, tail)
+        # The seat is free from here; the container goes even if reading its log was too slow.
+        try:
+            docker("rm", "-f", s["container"], timeout=60)
+        except subprocess.TimeoutExpired:
+            print(f"[launcher] couldn't remove {s['container']} in time; the next launcher start clears it",
+                  file=sys.stderr)
     for old in [k for k, v in ended.items() if time.time() - v[0] > 3600]:
         ended.pop(old, None)
+
+
+def reap(sid, s, now):
+    """One reaper check of one session."""
+    if s.get("starting"):
+        return
+    if s["ready_at"] is None and stream_up(s["port"]):
+        s["ready_at"] = now
+    if not running(s["container"]):
+        stop(sid, "The project stopped before it could be shown: it failed to build or start."
+                  if s["ready_at"] is None else "The app stopped.")
+    elif s["ready_at"] is None and now - s["started"] > BUILD_TIMEOUT:
+        stop(sid, f"The build took longer than {BUILD_TIMEOUT // 60} minutes.")
+    elif s["ready_at"] is not None and now - s["ready_at"] > TIMEOUT + 30:
+        stop(sid)
 
 
 def reaper():
@@ -231,17 +269,14 @@ def reaper():
         time.sleep(10)
         now = time.time()
         for sid, s in list(sessions.items()):
-            if s.get("starting"):
-                continue
-            if s["ready_at"] is None and stream_up(s["port"]):
-                s["ready_at"] = now
-            if not running(s["container"]):
-                stop(sid, "The project stopped before it could be shown: it failed to build or start."
-                          if s["ready_at"] is None else "The app stopped.")
-            elif s["ready_at"] is None and now - s["started"] > BUILD_TIMEOUT:
-                stop(sid, f"The build took longer than {BUILD_TIMEOUT // 60} minutes.")
-            elif s["ready_at"] is not None and now - s["ready_at"] > TIMEOUT + 30:
-                stop(sid)
+            # One slow or failed Docker call (an inspect that times out while Docker is busy) used to
+            # end this thread for good: /healthz still said ok, but no session was ever stopped again,
+            # so every seat stayed taken until the launcher was restarted. Now it waits for the next round.
+            try:
+                reap(sid, s, now)
+            except Exception as e:  # noqa: BLE001 - the reaper must outlive any one bad check
+                print(f"[launcher] reaper: checking {s.get('container')} failed ({e!r}); trying again",
+                      file=sys.stderr)
 
 
 def page(title, body, refresh=None):
