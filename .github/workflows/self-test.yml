@@ -10,6 +10,11 @@ on:
         description: "Fixtures whose new recordings replace docs/media/stacks/<fixture>.gif on this branch, comma-separated (e.g. tauri-hello,flutter-counter)"
         default: ""
 
+# Read-only by default, so a pull request's code can never write to the repo. The one job that
+# commits (gallery, run by hand) asks for write access itself.
+permissions:
+  contents: read
+
 jobs:
   pygame:
     name: pygame fixture
