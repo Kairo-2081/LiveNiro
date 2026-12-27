@@ -831,7 +831,7 @@ fresh runner:
 | pygame | [`test/fixtures/pygame-bouncer`](./test/fixtures/pygame-bouncer) | Steer the paddle left and right |
 | iGraphics | [Bounce Classic](https://github.com/Kairo-2081/Bounce-Classic) | A full tour: the menu, level picker, leaderboard and help, then levels 1, 21, 45 and 75, using `restart` and `sh` |
 | JavaFX | [BookVerse](https://github.com/Kairo-2081/LibraryManager) | Welcome → login dialog → dashboard |
-| Every stack | 19 fixtures: SFML + CMake, SDL2 + Make, raylib, Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Tauri 2, Flutter, Kotlin Compose, Godot 4, .NET console, C and Python console programs, and static, Flask and Vite web apps | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack and that the recording isn't a blank window, and tours check their scene count |
+| Every stack | 25 fixtures: SFML + CMake, SDL2 + Make, raylib (C, CMake, Python, Rust and Go), Qt 6, Swing, tkinter, Rust (macroquad), Go (Ebitengine), Electron, Tauri 2, Flutter, Kotlin Compose, Godot 4, .NET console, C and Python console programs, static, Flask and Vite web apps, a Node app on Postgres, and a Docker Compose project | Steer, click, type, fill forms, or tour on its own; each job checks LiveNiro detected the right stack and that the recording isn't a blank window, and tours check their scene count |
 | Run live | The launcher with the session image built from this commit | pygame and Bounce Classic sessions; the allowlist, a reload returning to its session, the stream and sound through the one port, session passwords, and HTTPS through Caddy with the stream over `wss://` |
 
 The log ends with the windows that were open when recording stopped, so a
@@ -915,9 +915,9 @@ on GitHub's standard runners, like [Benchmarks](#benchmarks).
 
 ## Project status and roadmap
 
-LiveNiro is at **v0.7.0** and records the showcase projects above on every push. Pin
-`@v0` to get fixes automatically, or a full tag such as `@v0.7.0` to stay on
-one version.
+LiveNiro records the showcase projects above on every push. The newest version is on the
+[tags page](https://github.com/Kairo-2081/LiveNiro/tags). Pin `@v0` to get fixes
+automatically, or a full tag such as `@v0.8.0` to stay on one version.
 
 - [x] **v0.1** · iGraphics, JavaFX, pygame and custom stacks; input scripts; README block; self-test on real projects
 - [x] **v0.1.1** · `focus` for dialogs and popups; end-of-run window log
@@ -928,10 +928,10 @@ one version.
 - [x] **v0.5.0** · databases for web apps (Postgres, MySQL, MariaDB, MongoDB, Redis) from `docker-compose.yml` and the dependencies; Docker Compose projects run as-is
 - [x] **v0.6.0** · Run live: a self-hosted launcher streams the app to visitors with noVNC (allowlist, seat and time limits, per-session passwords and containers)
 - [x] **v0.7.0** · Tauri 2, Flutter desktop and Kotlin Compose Multiplatform stacks; Run live over HTTPS from one setting (`LIVE_DOMAIN`, a bundled Caddy config); each repo downloaded once per launcher; a reload returns to its session; phones told apart so apps can stream lighter
+- [x] **v0.8.0** · `expect text=…` fails the run when the app isn't showing what the script expected ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), built by [@zaytrillinaudio](https://github.com/zaytrillinaudio) in [#35](https://github.com/Kairo-2081/LiveNiro/pull/35)); raylib from CMake, Python, Rust and Go; a `mode` output
 
 Next, and open to contributions:
 
-- [x] `expect text=…`: read the screen and fail the run when the app isn't showing what the script expected ([#29](https://github.com/Kairo-2081/LiveNiro/issues/29), #35)
 - [ ] Recordings on their own branch, so a project's history stops growing with every re-record ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30))
 - [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
 
