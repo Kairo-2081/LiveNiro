@@ -22,7 +22,7 @@ watch it, [Run live](#run-live) opens it in their browser.
 [Quick start](#quick-start) ·
 [Showcase](#showcase) ·
 [Examples](./examples) ·
-[Request a stack](https://github.com/Kairo-2081/LiveNiro/issues/new) ·
+[Request a stack](https://github.com/Kairo-2081/LiveNiro/issues/new?template=stack.yml) ·
 [Contribute](#contributing)
 
 <img src="./docs/media/hero.gif" alt="Four projects recorded by LiveNiro on GitHub runners: a C++ OpenGL game being played, a website clicking through its own pages, a console C program answering a typed menu, and a Qt desktop app with a task being typed and added" width="860" />
@@ -131,7 +131,7 @@ Add the workflow from [Quick start](#quick-start), push, and open a PR adding
 your GIF to this table.
 
 Stack LiveNiro doesn't recognise yet?
-[Open an issue](https://github.com/Kairo-2081/LiveNiro/issues/new) with a link:
+[Open an issue](https://github.com/Kairo-2081/LiveNiro/issues/new?template=stack.yml) with a link:
 it becomes the next detector.
 
 </td>
@@ -933,7 +933,7 @@ automatically, or a full tag such as `@v0.8.0` to stay on one version.
 Next, and open to contributions:
 
 - [ ] Recordings on their own branch, so a project's history stops growing with every re-record ([#30](https://github.com/Kairo-2081/LiveNiro/issues/30))
-- [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new))
+- [ ] More stacks ([request one](https://github.com/Kairo-2081/LiveNiro/issues/new?template=stack.yml))
 
 ## Contributing
 

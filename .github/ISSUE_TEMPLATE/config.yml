@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contribute
+    url: https://github.com/Kairo-2081/LiveNiro/blob/main/CONTRIBUTING.md
+    about: How to run LiveNiro on your machine, add a stack and open a pull request.

@@ -15,7 +15,7 @@ app, a course project with a strange folder layout.
    - **It worked:** add a link to the run or the README. That one is worth a
      Showcase entry.
    - **It failed or recorded the wrong thing:** open a
-     [bug report](https://github.com/Kairo-2081/LiveNiro/issues/new?labels=bug)
+     [bug report](https://github.com/Kairo-2081/LiveNiro/issues/new?template=bug.yml)
      with the repo link (or the stack and the build files), the run link, and
      what you expected to see.
 
