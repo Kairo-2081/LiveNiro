@@ -425,9 +425,9 @@ Inputs: `web-path` (the page to open first, default `/`) and `web-pages` (how
 many pages the automatic tour visits, default 6).
 
 > [!NOTE]
-> Apps that need a database server, Redis or other services from a
-> `docker-compose.yml` aren't started automatically. Add them with `setup:`, or
-> use SQLite for the demo (Django and Laravel run their migrations against it).
+> Postgres, MySQL, MariaDB, MongoDB and Redis start on their own (see
+> [Databases and Compose](#databases-and-compose)). Anything else the app needs,
+> such as a search server or a second API, needs starting with `setup:`.
 
 ## Console programs
 
@@ -902,8 +902,9 @@ on GitHub's standard runners, like [Benchmarks](#benchmarks).
   (WinForms, WPF, `<windows.h>`-only iGraphics) gets a clear error, not a silent failure.
 - **Not every project can be identified.** When nothing matches, LiveNiro lists
   the files it found and asks for a `run:` command; it never guesses silently.
-- **Web apps that need other services** (a database server, Redis, a second API
-  from `docker-compose.yml`) need those started with `setup:`.
+- **Web apps that need more than a common database.** Postgres, MySQL, MariaDB,
+  MongoDB and Redis start on their own; other services (a search server, a second
+  API) need `setup:`, unless the project's compose file runs the whole app.
 - **Software rendering.** No GPU on runners, so heavy 3D scenes record slowly.
 - **Some libraries are built from source**, adding about a minute: raylib always (Ubuntu doesn't package it), and SFML when your code targets a different major version than Ubuntu ships (current runners have SFML 3; most existing projects use SFML 2).
 - **No sound** in the recording.
