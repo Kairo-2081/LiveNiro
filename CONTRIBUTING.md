@@ -51,8 +51,8 @@ LN_DURATION=6 LN_ACTIONS=$'wait 0.5\nhold Left 1.5' bash ~/liveniro/src/liveniro
 ```
 
 Every action input has an `LN_` variable (`LN_STACK`, `LN_RUN`, `LN_WINDOW`, …).
-The recording lands in `.liveniro/` at the top of the git checkout (here,
-`~/liveniro/.liveniro/`).
+The recording lands in `.liveniro/` inside the folder you ran it from (here,
+`~/liveniro/test/fixtures/pygame-bouncer/.liveniro/`).
 
 ### Add a stack
 
