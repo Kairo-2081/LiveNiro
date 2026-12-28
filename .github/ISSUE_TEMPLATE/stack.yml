@@ -1,0 +1,22 @@
+name: Request a stack
+description: LiveNiro doesn't recognise your kind of project yet.
+labels: [enhancement]
+body:
+  - type: input
+    id: stack
+    attributes:
+      label: Language and framework
+      placeholder: Lua, LÖVE 11
+    validations:
+      required: true
+  - type: input
+    id: project
+    attributes:
+      label: A project to test it on
+      description: A link to a public repo that uses it.
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: How do you install, build and run it on Linux?

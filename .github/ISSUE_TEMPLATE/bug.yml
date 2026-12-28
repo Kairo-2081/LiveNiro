@@ -1,0 +1,28 @@
+name: It failed, or recorded the wrong thing
+description: A run that stopped, or a recording that doesn't show your app properly.
+labels: [bug]
+body:
+  - type: input
+    id: project
+    attributes:
+      label: Project
+      description: A link to the repo. If it's private, name the stack and the build files instead.
+    validations:
+      required: true
+  - type: input
+    id: run
+    attributes:
+      label: Run link
+      description: From the Actions tab. The log says what LiveNiro detected and where it stopped.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Your LiveNiro workflow
+      description: The contents of your workflow file. Leave out any keys or passwords.
+      render: yaml

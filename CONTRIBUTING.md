@@ -15,7 +15,7 @@ app, a course project with a strange folder layout.
    - **It worked:** add a link to the run or the README. That one is worth a
      Showcase entry.
    - **It failed or recorded the wrong thing:** open a
-     [bug report](https://github.com/Kairo-2081/LiveNiro/issues/new?labels=bug)
+     [bug report](https://github.com/Kairo-2081/LiveNiro/issues/new?template=bug.yml)
      with the repo link (or the stack and the build files), the run link, and
      what you expected to see.
 
@@ -51,8 +51,8 @@ LN_DURATION=6 LN_ACTIONS=$'wait 0.5\nhold Left 1.5' bash ~/liveniro/src/liveniro
 ```
 
 Every action input has an `LN_` variable (`LN_STACK`, `LN_RUN`, `LN_WINDOW`, …).
-The recording lands in `.liveniro/` at the top of the git checkout (here,
-`~/liveniro/.liveniro/`).
+The recording lands in `.liveniro/` inside the folder you ran it from (here,
+`~/liveniro/test/fixtures/pygame-bouncer/.liveniro/`).
 
 ### Add a stack
 
