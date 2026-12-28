@@ -660,7 +660,7 @@ the downloads; the first one waits for the full build.
 | Input | Default | What it does |
 | --- | --- | --- |
 | `path` | `.` | Project folder inside the repo |
-| `stack` | `auto` | `auto`, `igraphics`, `javafx`, `pygame` or `custom` |
+| `stack` | `auto` | `auto`, `igraphics`, `javafx`, `java`, `pygame`, `python`, `cpp`, `rust`, `go`, `dotnet`, `electron`, `tauri`, `flutter`, `kotlin`, `godot`, `web`, `compose` or `custom`; see [Supported stacks](#supported-stacks) |
 | `setup` | | Extra shell commands before the build (install packages, fetch assets) |
 | `build` | detected | Override the build command |
 | `run` | detected | Override the run command (required for `custom`) |
