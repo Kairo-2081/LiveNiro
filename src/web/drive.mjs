@@ -3,7 +3,8 @@
 // where each scene starts. liveniro.sh does the recording; this file only drives the browser.
 //
 // Environment: LN_URL, LN_TMP, LN_WEB_PAGES, SCREEN_W, SCREEN_H, LN_CHROME (optional), PROJECT_DIR.
-// Files in LN_TMP: web-script.txt / web-script-kind (in), web-go (in), web-marks.tsv / web-done (out).
+// Files in LN_TMP: web-script.txt / web-script-kind (in), web-go (in), web-marks.tsv / web-done (out),
+// web-failed (out: why the script failed; liveniro.sh then fails the run).
 import { chromium } from "playwright-core";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -58,7 +59,9 @@ async function glide(page, x, y) {
 }
 async function target(page, sel) {
   const loc = page.locator(sel).first();
-  await loc.scrollIntoViewIfNeeded({ timeout: 8000 });
+  await loc.scrollIntoViewIfNeeded({ timeout: 8000 }).catch((e) => {
+    throw e.name === "TimeoutError" ? new Error(`nothing on the page matches "${sel}" after 8 s`) : e;
+  });
   const b = await loc.boundingBox();
   if (!b) throw new Error(`no visible element for "${sel}"`);
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
@@ -72,6 +75,35 @@ async function scrollThrough(page) {
   if (room > 40) { await smoothScroll(page, Math.min(room, 2400), Math.min(3.5, 1 + room / 900)); await sleep(0.6); }
 }
 const url = (p) => new URL(p, BASE).toString();
+
+// The text a visitor can read on the page, frames included. It comes from the page itself rather
+// than from OCR, so small or styled text is never misread.
+async function pageText(page) {
+  const parts = await Promise.all(page.frames().map((f) => f.evaluate(() => document.body?.innerText || "").catch(() => "")));
+  return parts.join(" ").replace(/\s+/g, " ").trim();
+}
+// expect text=<text> [seconds]: same form as in desktop scripts. liveniro.sh has already refused
+// malformed lines (expect_setup in input.sh).
+async function expectText(page, arg) {
+  const m = arg.match(/^text=(?:"([^"]+)"|(\S+))(?:\s+(\d+(?:\.\d+)?))?$/);
+  if (!m) throw new Error(`can't read "expect ${arg}"`);
+  const want = (m[1] ?? m[2]).replace(/\s+/g, " "), seconds = Number(m[3] ?? 5);
+  const deadline = Date.now() + seconds * 1000;
+  for (;;) {
+    const text = await pageText(page);
+    if (text.includes(want)) return want;
+    if (Date.now() >= deadline) throw new Error(`"${want}" was not on the page within ${seconds} s; read: "${text.slice(0, 200)}"`);
+    await sleep(0.25);
+  }
+}
+
+// Steps that must work: when one can't, the recording doesn't show what the script describes.
+const MUST_WORK = new Set(["open", "click", "hover", "fill", "expect"]);
+async function fail(message) {
+  log(message);
+  fs.writeFileSync(path.join(TMP, "web-failed"), message);
+  await new Promise(() => {});   // liveniro.sh reads the file and stops the browser
+}
 
 async function run(page, line, n) {
   // Comments are "# text" at the start of a line or " # text" after a command. A '#' with no space
@@ -101,6 +133,7 @@ async function run(page, line, n) {
       case "type": await page.keyboard.type(arg, { delay: 55 }); break;
       case "key": await page.keyboard.press(key(rest[0])); await sleep(0.2); break;
       case "hold": await page.keyboard.down(key(rest[0])); await sleep(Number(rest[1])); await page.keyboard.up(key(rest[0])); break;
+      case "expect": log(`line ${n}: saw "${await expectText(page, arg)}" on the page`); break;
       case "scroll": await smoothScroll(page, Number(rest[0] || 600), Number(rest[1] || 1.5)); break;
       case "restart": await page.goto(BASE, { waitUntil: "load", timeout: 60000 }); break;
       case "sh": execSync(arg, { cwd: process.env.PROJECT_DIR, stdio: "inherit", shell: "/bin/bash" }); break;
@@ -108,7 +141,9 @@ async function run(page, line, n) {
       default: log(`line ${n}: unknown command "${cmd}" (ignored)`);
     }
   } catch (e) {
-    log(`line ${n}: ${cmd} failed: ${e.message.split("\n")[0]}`);
+    const why = `${cmd} failed: ${e.message.split("\n")[0]}`;
+    if (MUST_WORK.has(cmd)) await fail(`Input script line ${n}: ${why}`);
+    log(`line ${n}: ${why}`);
   }
 }
 

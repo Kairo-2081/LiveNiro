@@ -139,7 +139,7 @@ if [ "${STACK_DRIVER:-0}" = 1 ]; then
   elif [ -n "$LN_ACTIONS" ]; then printf '%s' "$LN_ACTIONS" >"$LN_TMP/web-script.txt"; echo actions >"$LN_TMP/web-script-kind"
   else : >"$LN_TMP/web-script.txt"; echo auto >"$LN_TMP/web-script-kind"
   fi
-  rm -f "$LN_TMP/web-go" "$LN_TMP/web-done" "$LN_TMP/web-marks.tsv"
+  rm -f "$LN_TMP/web-go" "$LN_TMP/web-done" "$LN_TMP/web-failed" "$LN_TMP/web-marks.tsv"
 fi
 
 start_display "$LN_SCREEN"
@@ -201,6 +201,7 @@ if [ "${STACK_DRIVER:-0}" = 1 ]; then
   touch "$LN_TMP/web-go"
   for _ in $(seq 1 $((LN_MAX_TOUR * 5))); do
     [ -f "$LN_TMP/web-done" ] && break
+    if [ -f "$LN_TMP/web-failed" ]; then kill -INT "$REC_PID" 2>/dev/null || true; die "$(cat "$LN_TMP/web-failed")"; fi
     kill -0 "$APP_PID" 2>/dev/null || { tail -n 30 "$APP_LOG" >&2; die "The browser driver stopped unexpectedly."; }
     sleep 0.2
   done

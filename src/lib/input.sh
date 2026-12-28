@@ -84,6 +84,8 @@ expect_setup() {
       expect_parse "$rest" || expect_syntax_error "$n" "$rest"
     fi
   done <<<"$1"
+  # Web apps read the page's own text (src/web/drive.mjs), so they need no OCR.
+  [ "${STACK_DRIVER:-0}" = 1 ] && return 0
   command -v tesseract >/dev/null 2>&1 && return 0
   info "The input script uses 'expect': installing Tesseract (OCR)"
   apt_install tesseract-ocr

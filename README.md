@@ -333,7 +333,7 @@ while it records. Coordinates are pixels from the top-left of your app's window.
 | `hold <key> <sec>` | Hold a key down |
 | `type <text>` | Type text |
 | `focus <title>` | Send the next keys to another window, such as a login dialog (the title is a regex) |
-| `expect text=<text> [sec]` | Wait up to `<sec>` (default 5) for `<text>` to appear on screen (OCR); fails the run on timeout, so a frozen app or an error dialog fails instead of being recorded as a pass. Quote text with spaces: `expect text="Game Over" 10`. A malformed `expect` line fails the run before anything is built. Tesseract is installed during setup, never during the recording |
+| `expect text=<text> [sec]` | Wait up to `<sec>` (default 5) for `<text>` to appear on screen (OCR); fails the run on timeout, so a frozen app or an error dialog fails instead of being recorded as a pass. Quote text with spaces: `expect text="Game Over" 10`. A malformed `expect` line fails the run before anything is built. Tesseract is installed during setup, never during the recording. On websites, `expect` [reads the page itself](#web-apps) |
 
 The pointer only appears in the recording when the script uses the mouse.
 
@@ -419,7 +419,12 @@ changes:
 | `fill <selector> <text>` | Click a field and type into it (quote selectors with spaces) |
 | `hover <selector>` | Move the pointer onto an element |
 | `scroll <px> [seconds]` | Scroll smoothly (negative scrolls up) |
+| `expect text=<text> [sec]` | Wait up to `<sec>` (default 5) for `<text>` in the page's visible text, including parts further down the page. Text drawn on a canvas or inside an image can't be read |
 | `type`, `key`, `hold`, `wait`, `sh` | As in desktop scripts; `restart` reloads the first page |
+
+The run fails, naming the script line, when `expect` doesn't find its text, when `click`,
+`hover` or `fill` finds nothing that matches its selector within 8 seconds, or when
+`open` can't load the page.
 
 Inputs: `web-path` (the page to open first, default `/`) and `web-pages` (how
 many pages the automatic tour visits, default 6).
