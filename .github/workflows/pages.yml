@@ -5,9 +5,19 @@ on:
     branches: [main]
     paths: ["site/**", "docs/media/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
+  # Refresh the contributors wall and the good first issues every day
+  schedule:
+    - cron: "17 3 * * *"
+  # and whenever a PR is merged or an issue changes
+  pull_request_target:
+    types: [closed]
+  issues:
+    types: [opened, closed, reopened, labeled, unlabeled, edited]
 
 permissions:
   contents: read
+  issues: read
+  pull-requests: read
   pages: write
   id-token: write
 
@@ -17,6 +27,8 @@ concurrency:
 
 jobs:
   deploy:
+    # A closed PR only matters if it was merged
+    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -29,6 +41,19 @@ jobs:
           cp -r site/. _site/
           cp -r docs/media _site/media-docs
           cp .github/assets/readme/liveniro-logo.png _site/logo.png
+      # Visitors' browsers share GitHub's limit of 60 API calls an hour per network, and the
+      # wall went empty once it ran out. Fetch the lists here, signed in, and ship them as files.
+      - name: Save the contributors and good first issues as JSON
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${{ github.repository }}/contributors?per_page=100" \
+            --jq '[.[] | select(.type == "User") | {login, avatar_url, html_url, contributions}]' \
+            > _site/data/contributors.json
+          gh api "repos/${{ github.repository }}/issues?labels=good%20first%20issue&state=open&per_page=20" \
+            --jq '[.[] | select(.pull_request == null) | {number, title, html_url}]' \
+            > _site/data/issues.json
+          echo "contributors: $(jq length _site/data/contributors.json), issues: $(jq length _site/data/issues.json)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
