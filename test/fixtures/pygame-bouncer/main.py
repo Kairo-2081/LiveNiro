@@ -18,7 +18,7 @@ def main():
     balls = [
         [rng.uniform(80, W - 80), rng.uniform(60, 200), rng.choice([-1, 1]) * rng.uniform(3, 5), rng.uniform(2, 4),
          pygame.Color(c)]
-        for c in ("#ff5d8f", "#ffd166", "#06d6a0", "#4cc9f0")
+        for c in ("#3d7bff", "#e8ecf4", "#7fa7ff", "#9fd0ff")
     ]
     paddle = pygame.Rect(W // 2 - 60, H - 36, 120, 14)
     score, t = 0, 0.0
@@ -45,11 +45,11 @@ def main():
                 b[0], b[1], b[3] = rng.uniform(80, W - 80), 40, abs(b[3])
 
         t += 1 / 60
-        top = pygame.Color("#1b1035").lerp("#2d1b69", (math.sin(t) + 1) / 2)
+        top = pygame.Color("#07090e").lerp("#0d1220", (math.sin(t) + 1) / 2)
         screen.fill(top)
         for b in balls:
             pygame.draw.circle(screen, b[4], (int(b[0]), int(b[1])), 14)
-        pygame.draw.rect(screen, "#f8f7ff", paddle, border_radius=7)
+        pygame.draw.rect(screen, "#ffffff", paddle, border_radius=7)
         screen.blit(font.render(f"Score {score}", True, "#f8f7ff"), (16, 14))
         pygame.display.flip()
         clock.tick(60)
