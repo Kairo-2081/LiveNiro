@@ -674,6 +674,7 @@ the downloads; the first one waits for the full build.
 | `scenes` | | A [tour](#tours-every-screen-every-level); replaces `actions` and `duration` |
 | `scene-gif-width` | `560` | Width of each scene's GIF in a tour |
 | `terminal` | `auto` | Run the program in a terminal window: `auto` (when it has no GUI), `true` or `false` |
+| `terminal-frame` | `true` | Frame console recordings as an app window: a title bar with the project's name, rounded corners and a soft glow. `false` records the bare terminal |
 | `web-path` | `/` | Web apps: the page to open first |
 | `live-url` | | Your [Run live](#run-live) launcher; adds a **▶ Run it live** link to the README block |
 | `services` | `auto` | Web apps: databases to start (`postgres`, `mysql`, `mariadb`, `mongodb`, `redis`), `auto` or `none`. See [Databases](#databases-and-compose) |

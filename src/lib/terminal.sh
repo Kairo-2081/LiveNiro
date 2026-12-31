@@ -17,23 +17,30 @@ terminal_command() {
       echo 'while true; do'
       printf '%s\n' "$cmd"
       # shellcheck disable=SC2016  # expanded when the generated script runs
-      echo 'printf "\n\033[2m── program exited with code %s · press Enter to run it again ──\033[0m" "$?"; read -r _ || exit 0; clear'
+      echo 'printf "\n\033[2m[program exited with code %s] Press Enter to run it again.\033[0m" "$?"; read -r _ || exit 0; clear'
       echo 'done'
     else
       printf '%s\n' "$cmd"
       # shellcheck disable=SC2016  # expanded when the generated script runs
-      echo 'printf "\n\033[2m── program exited with code %s ──\033[0m\n" "$?"'
+      echo 'printf "\n\033[2m[program exited with code %s]\033[0m\n" "$?"'
       echo 'sleep 3600'
     fi
   } >"$script"
   chmod +x "$script"
-  # 100x30 characters at 15 px is about 1000x660: readable once scaled into a README GIF.
+  # 90x24 characters at 14 pt is about 1130x720 on the virtual screen: fewer, larger characters than
+  # before, so the text stays legible once the GIF is scaled down to README width.
+  # ASCII only in the exit line: xterm isn't always started in a UTF-8 locale, and '──' came out as 'ââ'.
   # Graphite background, soft white text and a blue cursor, with a matching 16-colour palette,
   # so programs that print in colour look designed rather than default.
-  local font="JetBrains Mono"
-  fc-list 2>/dev/null | grep -qi "JetBrains Mono" || font="DejaVu Sans Mono"
+  # Medium weight: Regular looked thin once the GIF is scaled down to README width.
+  local font="JetBrains Mono:style=Medium"
+  # Read the list into a variable first: 'fc-list | grep -q' fails under pipefail when grep exits early.
+  local families
+  families="$(fc-list : family 2>/dev/null || true)"
+  [[ "$families" == *"JetBrains Mono"* ]] || font="DejaVu Sans Mono"
   local res=(
-    "XTerm*allowBoldFonts: true" "XTerm*scaleHeight: 1.12" "XTerm*cursorColor: #8fa6ff"
+    "XTerm*allowBoldFonts: true" "XTerm*scaleHeight: 1.06" "XTerm*cursorColor: #8fa6ff"
+    "XTerm*cursorBlink: true" "XTerm*cursorOnTime: 530" "XTerm*cursorOffTime: 530"
     "XTerm*color0: #1b1f27" "XTerm*color8: #4b5263" "XTerm*color1: #ff6b6b" "XTerm*color9: #ff8f8f"
     "XTerm*color2: #7ee787" "XTerm*color10: #a6f0ae" "XTerm*color3: #f2cc60" "XTerm*color11: #ffdf7e"
     "XTerm*color4: #6f8cff" "XTerm*color12: #9db0ff" "XTerm*color5: #c89bff" "XTerm*color13: #dcbcff"
@@ -41,6 +48,6 @@ terminal_command() {
   )
   local xrm="" r
   for r in "${res[@]}"; do xrm+=" -xrm $(printf '%q' "$r")"; done
-  printf 'xterm -T %q -geometry 100x30 -fa %q -fs 15 -bg %q -fg %q -cr %q -b 26 +sb%s -e %q' \
-    "$title" "$font" "#0b0d12" "#e6e8ee" "#8fa6ff" "$xrm" "$script"
+  printf 'xterm -T %q -geometry 90x24 -fa %q -fs 14 -bg %q -fg %q -cr %q -b 26 +sb%s -e %q' \
+    "$title" "$font" "#0b0d12" "#f3f4f7" "#8fa6ff" "$xrm" "$script"
 }
