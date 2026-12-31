@@ -52,6 +52,9 @@ inputs:
   terminal:
     description: "Run the program inside a terminal window: auto (when it has no GUI), true or false."
     default: auto
+  terminal-frame:
+    description: "Frame console recordings as an app window with a title bar and rounded corners: true or false."
+    default: "true"
   web-pages:
     description: For web apps with no script, how many pages the automatic tour visits (home included).
     default: "6"
@@ -161,6 +164,7 @@ runs:
         LN_SCENES: ${{ inputs.scenes }}
         LN_SCENE_GIF_WIDTH: ${{ inputs.scene-gif-width }}
         LN_TERMINAL: ${{ inputs.terminal }}
+        LN_TERMINAL_FRAME: ${{ inputs.terminal-frame }}
         LN_WEB_PAGES: ${{ inputs.web-pages }}
         LN_WEB_PATH: ${{ inputs.web-path }}
         LN_SERVICES: ${{ inputs.services }}
