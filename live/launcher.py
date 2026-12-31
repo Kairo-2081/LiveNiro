@@ -283,9 +283,10 @@ def page(title, body, refresh=None):
     meta = f'<meta http-equiv="refresh" content="{refresh}">' if refresh else ""
     return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">{meta}
 <title>{html.escape(title)} · LiveNiro</title>
-<style>body{{font-family:system-ui,sans-serif;background:#0d0a1a;color:#ede9fe;max-width:720px;margin:12vh auto;padding:0 24px}}
-h1{{font-size:28px}}a{{color:#f472b6}}code,pre{{background:#1c1633;border-radius:6px;padding:2px 6px}}
-pre{{padding:12px;white-space:pre-wrap;color:#c4b5fd;max-height:40vh;overflow:auto}}.dim{{color:#a5a0c0}}</style>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+<style>body{{font:400 16px/1.6 Geist,system-ui,sans-serif;background:radial-gradient(700px 380px at 80% -10%,#1a2350 0%,transparent 70%),#050608;color:#eceef2;max-width:720px;margin:12vh auto;padding:0 24px;min-height:70vh}}
+h1{{font-size:30px;font-weight:600;letter-spacing:-0.03em}}a{{color:#9db0ff}}code,pre{{font-family:"Geist Mono",ui-monospace,monospace;background:#0f1218;border:1px solid #232833;border-radius:6px;padding:2px 6px}}
+pre{{padding:14px 16px;white-space:pre-wrap;color:#c9ced8;max-height:40vh;overflow:auto}}.dim{{color:#7d8496}}</style>
 </head><body>{body}</body></html>"""
 
 
@@ -293,24 +294,25 @@ WAITING_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Building {{NAME}} · LiveNiro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
 <style>
   :root {
-    --night: #101532; --surface: #1b2250; --line: #2c3570; --paper: #f5f6ff; --mist: #c9cef2; --quiet: #8d94c4;
-    --signal: #ff5ca8; --mint: #5eead4;
-    --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-    --sans: Manrope, "Segoe UI", system-ui, sans-serif;
+    --night: #050608; --surface: #0f1218; --line: #232833; --paper: #eceef2; --mist: #b6bccb; --quiet: #7d8496;
+    --signal: #6f8cff; --mint: #7ee787;
+    --sans: Geist, "Segoe UI", system-ui, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { background: var(--night); }
   body { margin: 0; min-height: 100vh; color: var(--paper); font: 400 17px/1.6 var(--sans);
-         background: radial-gradient(900px 520px at 85% -8%, #263172 0%, transparent 70%), var(--night); }
+         background: radial-gradient(900px 520px at 85% -8%, #18214d 0%, transparent 70%), var(--night); }
   main { max-width: 760px; margin: 0 auto; padding: clamp(40px, 9vh, 96px) 28px 56px; }
   .brand { display: inline-flex; align-items: center; gap: 9px; color: var(--mist); font-weight: 600; font-size: 15px;
            text-decoration: none; }
   .brand svg { width: 18px; height: 18px; }
   .owner { margin: 44px 0 0; color: var(--quiet); font-size: 17px; font-weight: 500; }
-  h1 { margin: 2px 0 0; font: 400 clamp(52px, 10vw, 96px)/0.98 var(--serif); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  h1 { margin: 2px 0 0; font: 600 clamp(44px, 8vw, 80px)/1.0 var(--sans); letter-spacing: -0.045em; overflow-wrap: anywhere;
+       background: linear-gradient(180deg, #ffffff 10%, #b9c0cd 60%, #7d8597 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { margin: 20px 0 0; max-width: 34em; color: var(--mist); font-size: 18px; }
 
   .track { position: relative; margin: 64px 0 0; padding-top: 46px; }
@@ -319,8 +321,8 @@ WAITING_PAGE = """<!doctype html>
           transition: width 0.9s cubic-bezier(.3,.7,.2,1); }
   .rider { position: absolute; top: 46px; left: 0; width: 0; height: 0; transition: left 0.9s cubic-bezier(.3,.7,.2,1); }
   .ball { position: absolute; left: -13px; bottom: 3px; width: 26px; height: 26px; border-radius: 50%;
-          background: radial-gradient(circle at 34% 30%, #ffd1e7 0%, var(--signal) 46%, #c22f78 100%);
-          box-shadow: 0 6px 18px #ff5ca855; animation: hop 1.1s cubic-bezier(.45,0,.55,1) infinite; }
+          background: radial-gradient(circle at 34% 30%, #ffffff 0%, #9db0ff 46%, #3b52c4 100%);
+          box-shadow: 0 6px 18px #6f8cff55; animation: hop 1.1s cubic-bezier(.45,0,.55,1) infinite; }
   .rider::after { content: ""; position: absolute; left: -10px; top: -2px; width: 20px; height: 5px; border-radius: 50%;
                   background: #0007; animation: squash 1.1s cubic-bezier(.45,0,.55,1) infinite; }
   @keyframes hop { 0%, 100% { transform: translateY(0) scale(1.08, .92); } 50% { transform: translateY(-22px) scale(.97, 1.03); } }
@@ -331,13 +333,13 @@ WAITING_PAGE = """<!doctype html>
   .steps li.now { color: var(--paper); font-weight: 600; }
 
   .status { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 30px 0 0; }
-  .status p { margin: 0; font-size: 22px; font-weight: 600; }
+  .status p { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
   .status time { color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .tip { margin: 8px 0 0; color: var(--mist); min-height: 1.6em; transition: opacity .5s; }
 
   figure { margin: 56px 0 0; display: none; }
   .screen { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000;
-            box-shadow: 0 0 0 1px var(--line), 0 30px 80px #05082099; }
+            box-shadow: 0 0 0 1px var(--line), 0 30px 80px #000000aa; }
   .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .9s; }
   .screen img.on { opacity: 1; }
   figcaption { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; color: var(--quiet); font-size: 15px; }
@@ -345,12 +347,12 @@ WAITING_PAGE = """<!doctype html>
   .dots { display: flex; gap: 7px; }
   .dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: var(--line); cursor: pointer; }
   .dots button.on { background: var(--signal); }
-  .dots button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+  .dots button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 
   details { margin: 40px 0 0; color: var(--quiet); font-size: 15px; }
   summary { cursor: pointer; width: fit-content; }
-  pre { margin: 12px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--surface); color: var(--mist);
-        font: 13px/1.55 ui-monospace, "SF Mono", Consolas, monospace; white-space: pre-wrap; max-height: 32vh; overflow: auto; }
+  pre { margin: 12px 0 0; padding: 16px 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); color: var(--mist);
+        font: 13px/1.6 var(--mono); white-space: pre-wrap; max-height: 32vh; overflow: auto; }
   footer { margin-top: 56px; color: var(--quiet); font-size: 14px; }
   footer a { color: var(--mist); }
 
@@ -365,7 +367,7 @@ WAITING_PAGE = """<!doctype html>
 </style></head>
 <body><main>
   <a class="brand" href="https://github.com/Kairo-2081/LiveNiro">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#ff5ca8" stroke-width="2"/><path d="M8 6.5v7l5.5-3.5z" fill="#ff5ca8"/></svg>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="#6f8cff" stroke-width="2"/><path d="M8 6.5v7l5.5-3.5z" fill="#eceef2"/></svg>
     LiveNiro
   </a>
   <p class="owner">{{OWNER}} /</p>
