@@ -6,6 +6,8 @@
 terminal_command() {
   local cmd="$1" script="$LN_TMP/terminal-run.sh" title
   apt_install xterm fonts-dejavu-core >/dev/null
+  # JetBrains Mono reads better in a GIF than DejaVu; DejaVu stays as the fallback if the package is missing.
+  apt_install fonts-jetbrains-mono >/dev/null 2>&1 || true
   title="$(basename "$PROJECT_DIR")"
   {
     echo '#!/usr/bin/env bash'
@@ -15,17 +17,30 @@ terminal_command() {
       echo 'while true; do'
       printf '%s\n' "$cmd"
       # shellcheck disable=SC2016  # expanded when the generated script runs
-      echo 'printf "\n\033[2m[program exited with code %s] Press Enter to run it again.\033[0m" "$?"; read -r _ || exit 0; clear'
+      echo 'printf "\n\033[2m── program exited with code %s · press Enter to run it again ──\033[0m" "$?"; read -r _ || exit 0; clear'
       echo 'done'
     else
       printf '%s\n' "$cmd"
       # shellcheck disable=SC2016  # expanded when the generated script runs
-      echo 'printf "\n\033[2m[program exited with code %s]\033[0m\n" "$?"'
+      echo 'printf "\n\033[2m── program exited with code %s ──\033[0m\n" "$?"'
       echo 'sleep 3600'
     fi
   } >"$script"
   chmod +x "$script"
-  # 100x30 characters at 15 px is about 1000x620: readable once scaled into a README GIF.
-  printf 'xterm -T %q -geometry 100x30 -fa %q -fs 15 -bg %q -fg %q -cr %q -b 18 +sb -xrm %q -e %q' \
-    "$title" "DejaVu Sans Mono" "#100b1e" "#f5f3ff" "#ec4899" "XTerm*allowBoldFonts: true" "$script"
+  # 100x30 characters at 15 px is about 1000x660: readable once scaled into a README GIF.
+  # Graphite background, soft white text and a blue cursor, with a matching 16-colour palette,
+  # so programs that print in colour look designed rather than default.
+  local font="JetBrains Mono"
+  fc-list 2>/dev/null | grep -qi "JetBrains Mono" || font="DejaVu Sans Mono"
+  local res=(
+    "XTerm*allowBoldFonts: true" "XTerm*scaleHeight: 1.12" "XTerm*cursorColor: #8fa6ff"
+    "XTerm*color0: #1b1f27" "XTerm*color8: #4b5263" "XTerm*color1: #ff6b6b" "XTerm*color9: #ff8f8f"
+    "XTerm*color2: #7ee787" "XTerm*color10: #a6f0ae" "XTerm*color3: #f2cc60" "XTerm*color11: #ffdf7e"
+    "XTerm*color4: #6f8cff" "XTerm*color12: #9db0ff" "XTerm*color5: #c89bff" "XTerm*color13: #dcbcff"
+    "XTerm*color6: #5ed3e6" "XTerm*color14: #8be6f2" "XTerm*color7: #c9ced8" "XTerm*color15: #ffffff"
+  )
+  local xrm="" r
+  for r in "${res[@]}"; do xrm+=" -xrm $(printf '%q' "$r")"; done
+  printf 'xterm -T %q -geometry 100x30 -fa %q -fs 15 -bg %q -fg %q -cr %q -b 26 +sb%s -e %q' \
+    "$title" "$font" "#0b0d12" "#e6e8ee" "#8fa6ff" "$xrm" "$script"
 }
