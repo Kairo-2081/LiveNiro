@@ -1,0 +1,5 @@
+{
+  "Kairo-2081": "Started LiveNiro and reviews every PR.",
+  "zaytrillinaudio": "Added the expect text= input command, so a recording can wait until the right words are on screen (PR #35).",
+  "devkappiushon": "Listed every stack value in the README's options table (PR #58)."
+}

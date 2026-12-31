@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contribute to LiveNiro</title>
+  <meta name="description" content="Test LiveNiro on your own project, or change the code: how to start, where things live, and what contributors get.">
+  <link rel="icon" href="logo.png">
+  <link rel="preload" href="fonts/AnekLatin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">LiveNiro<span class="live-dot" aria-hidden="true"></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="use.html">Use it</a>
+        <a href="contribute.html" aria-current="page">Contribute</a>
+        <a href="./#showcase">Showcase</a>
+        <a class="gh" href="https://github.com/Kairo-2081/LiveNiro">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="wrap">
+        <h1>Help LiveNiro <span class="gold">see more projects.</span></h1>
+        <p class="lead">LiveNiro only knows the projects it has seen. A first-year game, an OOP lab app, a course project with a strange folder layout: each one you try teaches it something.</p>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="#start">Pick a first issue</a>
+          <a class="btn btn-ghost" href="https://github.com/Kairo-2081/LiveNiro/blob/main/CONTRIBUTING.md">Read CONTRIBUTING.md</a>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head"><h2>Two ways in, both count</h2></div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>Test it on your own project</h3>
+            <p class="muted">The most useful thing you can do. No code needed.</p>
+            <ol>
+              <li>Add the action to a project, as on the <a href="use.html">Use page</a>.</li>
+              <li>Push, and open the <b>Actions</b> tab.</li>
+              <li>Tell us what happened in an issue. If it worked, add the README link: it may be featured in the Showcase. If it failed, open a <a href="https://github.com/Kairo-2081/LiveNiro/issues/new?template=bug.yml">bug report</a> with the repo link, the run link and what you expected.</li>
+            </ol>
+          </div>
+          <div class="panel">
+            <h3>Change the code</h3>
+            <p class="muted">LiveNiro is a GitHub Action written in Bash, with a little Python for Run live.</p>
+            <ol>
+              <li>Fork the repo and pick an issue below. Comment on it first, so two people don't build the same thing.</li>
+              <li>Make one change per pull request. A new stack with its test app and CI job counts as one.</li>
+              <li>Open the PR. The self-test runs on every PR, and it can be merged once <b>Self-test passed</b> is green.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="start">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Good first issues</h2>
+          <p class="muted">Scoped so you can finish them without knowing the whole codebase. This list is live from GitHub.</p>
+        </div>
+        <ul class="issues" id="issues"></ul>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap">
+        <div class="section-head"><h2>Where things live</h2></div>
+        <div class="table-scroll">
+          <table>
+            <tr><th>Where</th><th>What lives there</th></tr>
+            <tr><td><code>action.yml</code></td><td>Inputs, caching, the commit of the GIF and README</td></tr>
+            <tr><td><code>src/liveniro.sh</code></td><td>The main run: detect, set up, build, start, record</td></tr>
+            <tr><td><code>src/lib/detect.sh</code></td><td>Picks a stack from the files in the project</td></tr>
+            <tr><td><code>src/stacks/</code></td><td>One file per stack</td></tr>
+            <tr><td><code>src/lib/input.sh</code></td><td>The input script commands (<code>wait</code>, <code>click</code>, <code>key</code>, <code>hold</code>, <code>type</code> …)</td></tr>
+            <tr><td><code>src/lib/record.sh</code></td><td>ffmpeg recording and GIF encoding</td></tr>
+            <tr><td><code>live/</code></td><td>The Run live launcher, the session image and the Caddy config</td></tr>
+            <tr><td><code>test/fixtures/</code></td><td>Small apps the self-test records on every change</td></tr>
+          </table>
+        </div>
+
+        <div class="grid2" style="margin-top:28px">
+          <div class="panel">
+            <h3>Run it on your machine</h3>
+            <p class="muted">Any Ubuntu or Debian machine, or WSL on Windows.</p>
+            <div class="code"><pre>sudo apt-get install xvfb ffmpeg xdotool x11-utils
+git clone https://github.com/&lt;you&gt;/LiveNiro ~/liveniro
+cd ~/liveniro/test/fixtures/pygame-bouncer
+LN_DURATION=6 LN_ACTIONS=$'wait 0.5\nhold Left 1.5' \
+  bash ~/liveniro/src/liveniro.sh</pre><button class="copy" type="button">Copy</button></div>
+            <p class="muted">The recording lands in <code>.liveniro/</code> inside the folder you ran it from.</p>
+          </div>
+          <div class="panel">
+            <h3>Add a stack</h3>
+            <ol>
+              <li>Copy <code>src/stacks/custom.sh</code> to <code>src/stacks/&lt;name&gt;.sh</code> and fill in <code>stack_setup</code>, <code>stack_build</code> and <code>stack_run_command</code>.</li>
+              <li>Add a rule to <code>detect.sh</code> that recognises the project from its files.</li>
+              <li>Add the smallest app that opens a window and reacts to a key, in <code>test/fixtures/&lt;name&gt;/</code>.</li>
+              <li>Add a job for it to <code>self-test.yml</code>.</li>
+              <li>Add the stack to the README's <b>Supported stacks</b> table.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:20px">
+          <h3>House rules for pull requests</h3>
+          <ul>
+            <li>Follow the style of the file you touch: <code>set -euo pipefail</code>-safe Bash, and <code>info</code>, <code>warn</code>, <code>die</code> for messages.</li>
+            <li>Errors and docs use plain words: say what happened and what to do.</li>
+            <li>AI-assisted PRs are fine, if you can explain and maintain your change. Answer review comments yourself, and say in the PR how you tested it.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What contributors get</h2>
+        </div>
+        <div class="grid2">
+          <div class="panel"><h3>Your name on the wall</h3><p class="muted">Every merged PR puts you on the contributors wall below, with a line about what you did, and in the README's contributors grid.</p></div>
+          <div class="panel"><h3>A shout-out</h3><p class="muted">Merged contributions get a shout-out on the Niro Labs Facebook and Instagram page.</p></div>
+          <div class="panel"><h3>Your project in the Showcase</h3><p class="muted">If LiveNiro records your project well, it can be featured on this site and in the README's showcase.</p></div>
+          <div class="panel"><h3>Real open-source work</h3><p class="muted">Reviewed PRs, CI that runs on every change, and a project you can point to on your CV.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="alt" id="contributors">
+      <div class="wrap">
+        <div class="section-head"><h2>The people building it</h2></div>
+        <div class="people" id="people"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>LiveNiro is a Niro Labs project. MIT licence.</span>
+      <span><a href="https://github.com/Kairo-2081/LiveNiro">Repository</a> · <a href="use.html">Use it</a></span>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use LiveNiro: one file, no install</title>
+  <meta name="description" content="Add one workflow file to your GitHub repo and LiveNiro puts a live demo of your project in its README. Step by step.">
+  <link rel="icon" href="logo.png">
+  <link rel="preload" href="fonts/AnekLatin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">LiveNiro<span class="live-dot" aria-hidden="true"></span></a>
+      <nav class="nav" aria-label="Main">
+        <a href="use.html" aria-current="page">Use it</a>
+        <a href="contribute.html">Contribute</a>
+        <a href="./#showcase">Showcase</a>
+        <a class="gh" href="https://github.com/Kairo-2081/LiveNiro">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-head">
+      <div class="wrap">
+        <h1>No install. <span class="gold">One file.</span></h1>
+        <p class="lead">LiveNiro runs on GitHub's servers, not on your computer. You add one small workflow file to your repo, and GitHub does the rest: build, play, record, and put the demo in your README.</p>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="https://github.com/Kairo-2081/LiveNiro">See the repo</a>
+          <a class="btn btn-ghost" href="https://github.com/Kairo-2081/LiveNiro#readme">Read the full guide</a>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Add it in six steps</h2>
+          <p class="muted">All on the GitHub website. No terminal needed.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Open your project's repo on GitHub</h3><p class="muted">Any repo you can push to. A fork of someone else's project works too.</p></li>
+          <li><h3>Click <b>Add file</b>, then <b>Create new file</b></h3></li>
+          <li><h3>Name the file exactly</h3>
+            <div class="code"><pre>.github/workflows/liveniro.yml</pre><button class="copy" type="button">Copy</button></div>
+          </li>
+          <li><h3>Paste this into the file</h3>
+            <div class="code"><pre><span class="k">name</span>: LiveNiro demo
+
+<span class="k">on</span>:
+  <span class="k">push</span>:
+    <span class="k">branches</span>: [main]
+    <span class="k">paths-ignore</span>: [".liveniro/**"]
+  <span class="k">workflow_dispatch</span>:
+
+<span class="k">permissions</span>:
+  <span class="k">contents</span>: write   <span class="c"># lets LiveNiro commit the GIF back</span>
+
+<span class="k">jobs</span>:
+  <span class="k">demo</span>:
+    <span class="k">runs-on</span>: ubuntu-latest
+    <span class="k">steps</span>:
+      - <span class="k">uses</span>: actions/checkout@v5
+      - <span class="k">uses</span>: <span class="s">Kairo-2081/LiveNiro@v0</span></pre><button class="copy" type="button">Copy</button></div>
+          </li>
+          <li><h3>Click <b>Commit changes</b> onto <code>main</code></h3><p class="muted">If your branch is called <code>master</code>, change <code>main</code> to <code>master</code> in the file first.</p></li>
+          <li><h3>Wait a minute or two</h3><p class="muted">The <b>Actions</b> tab shows it running. When it finishes, your README has a live demo under its first heading.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="alt">
+      <div class="wrap grid2">
+        <div class="panel">
+          <h3>What you get</h3>
+          <ul>
+            <li>A <code>.liveniro/</code> folder with <code>demo.gif</code>, <code>demo.mp4</code> and <code>demo.png</code>.</li>
+            <li>The GIF in your README, under its first heading.</li>
+            <li>For a website with no script, a gallery of its pages instead of one GIF.</li>
+          </ul>
+          <p class="muted">To put the demo somewhere else, add <code>&lt;!-- liveniro:start --&gt;</code> and <code>&lt;!-- liveniro:end --&gt;</code> where you want it.</p>
+        </div>
+        <div class="panel">
+          <h3>Make it play your game</h3>
+          <p class="muted">Tell it what to press with a few lines under the action. This one opens an iGraphics game and plays it:</p>
+          <div class="code"><pre>      - <span class="k">uses</span>: <span class="s">Kairo-2081/LiveNiro@v0</span>
+        <span class="k">with</span>:
+          <span class="k">duration</span>: "14"
+          <span class="k">actions</span>: |
+            <span class="a">wait</span> 1.5
+            <span class="a">click</span> 1000 80     <span class="c"># "New Game"</span>
+            <span class="a">wait</span> 1.5
+            <span class="a">hold</span> Right 2.5
+            <span class="a">key</span> Up            <span class="c"># jump</span>
+            <span class="a">hold</span> Right 3</pre><button class="copy" type="button">Copy</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="paper" id="stacks">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>What it can record</h2>
+          <p class="muted">These are found, built and started on their own, with no settings.</p>
+        </div>
+        <h3>Desktop apps and games</h3>
+        <ul class="chips">
+          <li>C and C++: SFML, SDL2, raylib, GLFW, GLUT, Qt, GTK, wxWidgets, OpenCV</li>
+          <li>iGraphics</li>
+          <li>Java: JavaFX, Swing, AWT</li>
+          <li>Python: pygame, tkinter, Qt, pyglet, arcade, raylib, matplotlib</li>
+          <li>Rust</li><li>Go</li><li>.NET</li><li>Electron</li><li>Tauri</li><li>Flutter</li><li>Kotlin Compose</li><li>Godot</li>
+        </ul>
+        <h3 style="margin-top:24px">Websites</h3>
+        <ul class="chips">
+          <li>Node: Vite, Next, React, Vue, Svelte, Angular, Astro, Express</li>
+          <li>Django</li><li>Flask</li><li>FastAPI</li><li>Streamlit</li><li>Gradio</li><li>Spring Boot</li><li>Laravel</li><li>PHP</li><li>Static sites</li>
+        </ul>
+        <h3 style="margin-top:24px">Also</h3>
+        <ul class="chips">
+          <li>Console programs, with their input typed for you</li>
+          <li>Postgres, MySQL, MariaDB, MongoDB, Redis started when the app needs them</li>
+          <li>Docker Compose projects</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head"><h2>If it doesn't work</h2></div>
+        <div class="grid2">
+          <div class="panel"><h3>Nothing ran</h3><p class="muted">Your branch may be <code>master</code>, not <code>main</code>. Change it in the file's <code>branches:</code> line.</p></div>
+          <div class="panel"><h3>It ran but no GIF was saved</h3><p class="muted">Check the file has <code>permissions: contents: write</code>. Without it, LiveNiro can't commit the demo back.</p></div>
+          <div class="panel"><h3>An old iGraphics template won't build</h3><p class="muted">Templates that include <code>&lt;windows.h&gt;</code> with no Linux branch can't build on Linux. Wrap that include in <code>#ifdef _WIN32</code>, as Bounce Classic does.</p></div>
+          <div class="panel"><h3>Something else</h3><p class="muted">Open an issue with your repo link and the Actions run link. A project LiveNiro can't figure out is exactly the report we want.</p></div>
+        </div>
+        <p class="muted" style="margin-top:20px">GitHub Actions is free for public repos. Private repos use the free Actions minutes in your GitHub plan.</p>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="https://github.com/Kairo-2081/LiveNiro">See the repo</a>
+          <a class="btn btn-ghost" href="https://github.com/Kairo-2081/LiveNiro/issues/new?template=bug.yml">Report a problem</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <span>LiveNiro is a Niro Labs project. MIT licence.</span>
+      <span><a href="https://github.com/Kairo-2081/LiveNiro">Repository</a> · <a href="contribute.html">Contribute</a></span>
+    </div>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
