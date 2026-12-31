@@ -12,6 +12,8 @@ its own), and puts a GIF of the real thing at the top of your README. On every
 push. No server, no hosting bill. And if you want visitors to play it, not just
 watch it, [Run live](#run-live) opens it in their browser.
 
+**[Website](https://kairo-2081.github.io/LiveNiro/)** · [Use it](https://kairo-2081.github.io/LiveNiro/use.html) · [Contribute](https://kairo-2081.github.io/LiveNiro/contribute.html)
+
 [![Self-test](https://github.com/Kairo-2081/LiveNiro/actions/workflows/self-test.yml/badge.svg)](https://github.com/Kairo-2081/LiveNiro/actions/workflows/self-test.yml)
 [![Version](https://img.shields.io/github/v/tag/Kairo-2081/LiveNiro?sort=semver&label=version&color=7c3aed)](https://github.com/Kairo-2081/LiveNiro/tags)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
