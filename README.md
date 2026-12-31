@@ -960,6 +960,8 @@ how the code is laid out, and how to add a stack (one file in
 
 ### Contributors
 
+**Lead developer:** Raian Rashid Mayel ([@Kairo-2081](https://github.com/Kairo-2081))
+
 Everyone whose pull request has been merged into LiveNiro. New faces show up on their own after a merge, usually within a day.
 
 <a href="https://github.com/Kairo-2081/LiveNiro/graphs/contributors">
