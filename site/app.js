@@ -54,7 +54,9 @@ async function loadPeople() {
   const box = document.getElementById("people");
   if (!box) return;
   let shout = {};
+  let roles = {};
   try { shout = await getJSON("data/shoutouts.json"); } catch {}
+  try { roles = await getJSON("data/roles.json"); } catch {}
   try {
     // data/contributors.json is written by the Website workflow; the live API is the fallback
     // for a local preview, where that file doesn't exist.
@@ -62,11 +64,16 @@ async function loadPeople() {
     try { people = await getJSON("data/contributors.json"); }
     catch { people = (await getJSON(`https://api.github.com/repos/${REPO}/contributors?per_page=100`)).filter((p) => p.type === "User"); }
     if (!people.length) throw new Error("none");
+    // People with a role (the lead developer) come first
+    people.sort((a, b) => (roles[b.login] ? 1 : 0) - (roles[a.login] ? 1 : 0));
     for (const p of people) {
       const note = shout[p.login] || `${p.contributions} commit${p.contributions === 1 ? "" : "s"} to LiveNiro.`;
-      box.append(el("div", { class: "person" },
+      const r = roles[p.login];
+      const head = el("div", { class: "who" }, el("a", { href: p.html_url, text: r && r.name ? r.name : p.login }));
+      if (r) head.append(el("span", { class: "role", text: r.role }));
+      box.append(el("div", { class: r ? "person lead" : "person" },
         el("img", { src: p.avatar_url + "&s=112", alt: "", width: "56", height: "56", loading: "lazy" }),
-        el("div", {}, el("a", { href: p.html_url, text: p.login }), el("p", { text: note }))));
+        el("div", {}, head, r && r.name ? el("span", { class: "handle", text: "@" + p.login }) : null, el("p", { text: note }))));
     }
   } catch {
     box.append(el("p", { class: "muted" }, "See everyone who has helped on ", el("a", { href: `https://github.com/${REPO}/graphs/contributors`, text: "GitHub" }), "."));
