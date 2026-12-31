@@ -35,6 +35,7 @@ REPO_ROOT="$(pwd)"
 : "${LN_SCENE_GIF_WIDTH:=560}"
 : "${LN_MAX_TOUR:=600}"
 : "${LN_TERMINAL:=auto}"
+: "${LN_TERMINAL_FRAME:=true}"
 : "${LN_WEB_PAGES:=6}"
 : "${LN_SERVICES:=auto}"
 : "${LN_SCREEN:=1600x900}"
@@ -54,6 +55,7 @@ source "$LN_HOME/lib/common.sh"
 source "$LN_HOME/lib/detect.sh"
 source "$LN_HOME/lib/java.sh"
 source "$LN_HOME/lib/terminal.sh"
+source "$LN_HOME/lib/frame.sh"
 source "$LN_HOME/lib/services.sh"
 source "$LN_HOME/lib/display.sh"
 source "$LN_HOME/lib/input.sh"
@@ -238,6 +240,10 @@ rel() { realpath --relative-to="$REPO_ROOT" "$1"; }
 
 # 6. Encode the outputs
 group "Encode"
+# Console programs get an app-window frame (title bar, rounded corners, glow) unless switched off.
+if [ "${STACK_TERMINAL:-0}" = 1 ] && [ "$LN_TERMINAL_FRAME" = true ]; then
+  if frame_terminal "$RAW" "$LN_TMP/framed.mp4" "$(basename "$PROJECT_DIR")"; then RAW="$LN_TMP/framed.mp4"; fi
+fi
 if [ "$TOUR" = 1 ]; then
   MP4="$OUT_DIR/$LN_NAME-tour.mp4"
   encode_tour "$RAW" "$LN_TMP/scenes.tsv" "$OUT_DIR" "$LN_NAME" "$LN_SCENE_GIF_WIDTH" "$LN_FPS" "$MP4"
