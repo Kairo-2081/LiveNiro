@@ -56,8 +56,13 @@ async function loadPeople() {
   let shout = {};
   try { shout = await getJSON("data/shoutouts.json"); } catch {}
   try {
-    const people = await getJSON(`https://api.github.com/repos/${REPO}/contributors?per_page=100`);
-    for (const p of people.filter((p) => p.type === "User")) {
+    // data/contributors.json is written by the Website workflow; the live API is the fallback
+    // for a local preview, where that file doesn't exist.
+    let people;
+    try { people = await getJSON("data/contributors.json"); }
+    catch { people = (await getJSON(`https://api.github.com/repos/${REPO}/contributors?per_page=100`)).filter((p) => p.type === "User"); }
+    if (!people.length) throw new Error("none");
+    for (const p of people) {
       const note = shout[p.login] || `${p.contributions} commit${p.contributions === 1 ? "" : "s"} to LiveNiro.`;
       box.append(el("div", { class: "person" },
         el("img", { src: p.avatar_url + "&s=112", alt: "", width: "56", height: "56", loading: "lazy" }),
@@ -77,8 +82,9 @@ async function loadIssues() {
   if (!box) return;
   const all = `https://github.com/${REPO}/labels/good%20first%20issue`;
   try {
-    const issues = await getJSON(`https://api.github.com/repos/${REPO}/issues?labels=good%20first%20issue&state=open&per_page=20`);
-    const open = issues.filter((i) => !i.pull_request);
+    let open;
+    try { open = await getJSON("data/issues.json"); }
+    catch { open = (await getJSON(`https://api.github.com/repos/${REPO}/issues?labels=good%20first%20issue&state=open&per_page=20`)).filter((i) => !i.pull_request); }
     if (!open.length) throw new Error("none");
     for (const i of open) {
       box.append(el("li", {}, el("a", { href: i.html_url }, el("span", { class: "num", text: "#" + i.number }), i.title)));
