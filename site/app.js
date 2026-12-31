@@ -73,7 +73,8 @@ async function loadPeople() {
       if (r) head.append(el("span", { class: "role", text: r.role }));
       box.append(el("div", { class: r ? "person lead" : "person" },
         el("img", { src: p.avatar_url + "&s=112", alt: "", width: "56", height: "56", loading: "lazy" }),
-        el("div", {}, head, r && r.name ? el("span", { class: "handle", text: "@" + p.login }) : null, el("p", { text: note }))));
+        el("div", {}, head, r && r.name ? el("span", { class: "handle", text: "@" + p.login }) : null, el("p", { text: note })),
+        r ? el("div", { class: "count" }, el("b", { text: String(p.contributions) }), p.contributions === 1 ? "commit" : "commits") : null));
     }
   } catch {
     box.append(el("p", { class: "muted" }, "See everyone who has helped on ", el("a", { href: `https://github.com/${REPO}/graphs/contributors`, text: "GitHub" }), "."));
@@ -133,3 +134,55 @@ async function loadIssues() {
 loadReels();
 loadPeople();
 loadIssues();
+
+// How it works: the three steps drive one window. It moves on by itself while it's on screen,
+// stops for good once someone picks a step, and never moves for reduced motion.
+(function () {
+  const root = document.getElementById("pipeline");
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('[role="tab"]')];
+  const panes = tabs.map((t) => document.getElementById(t.getAttribute("aria-controls")));
+  const title = document.getElementById("pipe-title");
+  const STEP = [5200, 5600, 6400]; // the log needs about 4 s to print, the README a moment to play
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0, timer = null, auto = !still, visible = false;
+
+  function show(n, focus) {
+    i = n;
+    tabs.forEach((t, k) => {
+      const on = k === n;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      panes[k].hidden = !on;
+    });
+    title.textContent = panes[n].dataset.title;
+    root.style.setProperty("--step", STEP[n] + "ms");
+    // restart the progress bar
+    const bar = tabs[n].querySelector(".bar");
+    bar.style.display = "none"; void bar.offsetWidth; bar.style.display = "";
+    if (focus) tabs[n].focus();
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    const run = auto && visible;
+    root.classList.toggle("playing", run);
+    if (run) timer = setTimeout(() => show((i + 1) % tabs.length), STEP[i]);
+  }
+  function stop() { auto = false; schedule(); }
+
+  tabs.forEach((t, k) => {
+    t.addEventListener("click", () => { stop(); show(k); });
+    t.addEventListener("keydown", (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault(); stop(); show((i + d + tabs.length) % tabs.length, true);
+    });
+  });
+  new IntersectionObserver(([e]) => {
+    const was = visible;
+    visible = e.isIntersecting;
+    if (visible && !was && auto) show(i); else schedule();
+  }, { threshold: 0.35 }).observe(root);
+  show(0);
+})();
