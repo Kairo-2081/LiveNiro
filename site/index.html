@@ -37,16 +37,25 @@
           <a class="btn btn-ghost" href="contribute.html">Contribute</a>
         </div>
         <div class="stage">
-          <div class="window" aria-label="A README with a LiveNiro demo playing">
-            <div class="window-bar"><b>README.md</b><span>your-project</span><span class="rec"><i aria-hidden="true"></i>Recorded on GitHub Actions</span></div>
+          <div class="window">
+            <div class="window-bar"><b>README.md</b><span>Bounce-Classic</span><span class="rec"><i aria-hidden="true"></i>Recorded on GitHub Actions</span></div>
             <div class="window-body">
-              <div class="h">your-project</div>
-              <img src="media-docs/hero.gif" alt="LiveNiro demos playing one after another: a C++ game, a website, a console program and a Qt app" width="860" height="484">
+              <div class="h">Bounce Classic</div>
+              <div class="player">
+                <video id="hero-video" src="media/hero-bounce.mp4" poster="media/hero-bounce.jpg" autoplay muted loop playsinline preload="auto" aria-label="LiveNiro's recording of Bounce Classic: the menus, then levels 1, 21, 45 and 75 being played"></video>
+              </div>
+              <div class="chapters" id="chapters" role="group" aria-label="Jump to a part of the recording">
+                <button type="button" data-start="0" data-end="13.33">Menus<i></i></button>
+                <button type="button" data-start="13.33" data-end="18.67">Level 1<i></i></button>
+                <button type="button" data-start="18.67" data-end="23.6">Level 21<i></i></button>
+                <button type="button" data-start="23.6" data-end="28.53">Level 45<i></i></button>
+                <button type="button" data-start="28.53" data-end="34.2">Level 75<i></i></button>
+              </div>
             </div>
           </div>
+          <p class="player-note">A first-year iGraphics game. LiveNiro built it, opened every menu, and played four levels on its own.</p>
         </div>
       </div>
-      <div class="hero-fade" aria-hidden="true"></div>
     </section>
 
     <div class="works">

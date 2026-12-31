@@ -88,6 +88,35 @@ async function loadIssues() {
   }
 }
 
+// Hero player: the chapter under the video follows the recording, and a click jumps to it
+(function () {
+  const v = document.getElementById("hero-video");
+  const box = document.getElementById("chapters");
+  if (!v || !box) return;
+  const btns = [...box.querySelectorAll("button")];
+  btns.forEach((b) => b.addEventListener("click", () => { v.currentTime = parseFloat(b.dataset.start) + 0.05; v.play().catch(() => {}); }));
+  v.addEventListener("timeupdate", () => {
+    const t = v.currentTime;
+    btns.forEach((b) => {
+      const s = parseFloat(b.dataset.start), e = parseFloat(b.dataset.end);
+      const on = t >= s && t < e;
+      b.setAttribute("aria-current", on ? "true" : "false");
+      b.querySelector("i").style.width = on ? ((t - s) / (e - s)) * 100 + "%" : "0";
+    });
+  });
+})();
+
+// On-this-page list: mark the section being read
+(function () {
+  const links = [...document.querySelectorAll(".toc a")];
+  if (!links.length || !("IntersectionObserver" in window)) return;
+  const byId = new Map(links.map((l) => [l.getAttribute("href").slice(1), l]));
+  const io = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) { links.forEach((l) => l.classList.remove("on")); byId.get(e.target.id)?.classList.add("on"); } });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  byId.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+})();
+
 loadReels();
 loadPeople();
 loadIssues();
