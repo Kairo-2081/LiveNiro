@@ -69,7 +69,7 @@ h3 { font-size: 1.12rem; letter-spacing: -0.015em; line-height: 1.3; }
 .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; padding: 96px 0 0; text-align: center; overflow: hidden; }
+.hero { position: relative; padding: 96px 0 24px; text-align: center; overflow: hidden; }
 .hero::before { content: ""; position: absolute; inset: -20% 0 auto; height: 900px; background: radial-gradient(600px 340px at 50% 30%, rgba(111, 140, 255, 0.16), transparent 70%); pointer-events: none; }
 .hero .wrap { position: relative; }
 .status { display: inline-flex; align-items: center; gap: 9px; padding: 6px 14px 6px 12px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 0.88rem; color: var(--muted); margin-bottom: 28px; background: rgba(255, 255, 255, 0.02); }
@@ -218,3 +218,70 @@ td:last-child { color: var(--muted); }
   .window-body { padding: 16px; }
   .hero-fade { height: 40px; margin-top: -40px; }
 }
+
+/* ================= refinement layer ================= */
+/* surfaces: a faint top-lit gradient, a hairline border and an inner highlight, instead of flat boxes */
+.panel, .flow-step, .stack, .reel, .person, .issues li a, .table-scroll {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  border-color: rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.stack:hover, .reel:hover, .person.you:hover, .panel:hover { border-color: rgba(255, 255, 255, 0.14); }
+.issues li a { box-shadow: none; }
+.issues li a:hover { background: rgba(255, 255, 255, 0.05); }
+th { background: rgba(255, 255, 255, 0.025); }
+
+/* buttons with weight */
+.btn-primary, .btn-gold {
+  background: linear-gradient(180deg, #ffffff, #d6dae3);
+  color: #07080a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 1px 2px rgba(0, 0, 0, 0.5), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+.btn-primary:hover, .btn-gold:hover { background: linear-gradient(180deg, #ffffff, #e8ebf1); }
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(255, 255, 255, 0.18); }
+
+/* section edges fade out instead of running hard to the sides */
+section + section { border-top: 0; position: relative; }
+section + section::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(100% - 48px, var(--wrap)); height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent); }
+
+/* a faint dot grid behind the hero, fading out from the centre */
+.hero::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, #000, transparent); mask-image: radial-gradient(ellipse 60% 50% at 50% 30%, #000, transparent); pointer-events: none; }
+
+/* stack cards: the clip sits inset in its own frame */
+.stack { padding: 8px; }
+.stack img { border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.stack figcaption { padding: 12px 8px 6px; }
+
+/* the hero player */
+.window-body { padding: 0; }
+.window-body .h { margin: 0; padding: 18px 24px 14px; font-size: 1.35rem; }
+.player { position: relative; background: #000; }
+.player video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.chapters { display: flex; gap: 6px; padding: 12px; background: #0d1117; border-top: 1px solid #262c36; overflow-x: auto; scrollbar-width: none; }
+.chapters button { position: relative; flex: 1 0 auto; min-width: 96px; height: 38px; padding: 0 14px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: #8b949e; font: 500 0.88rem "Geist", sans-serif; cursor: pointer; overflow: hidden; transition: color 0.15s, background 0.15s; }
+.chapters button:hover { color: #e6edf3; background: rgba(255, 255, 255, 0.04); }
+.chapters button[aria-current="true"] { color: #ffffff; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }
+.chapters button i { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--glow); }
+.player-note { margin: 18px auto 0; color: var(--dim); font-size: 0.9rem; text-align: center; max-width: none; }
+
+/* ================= docs layout for the inner pages ================= */
+.doc { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 64px; padding: 72px 0 120px; }
+@media (max-width: 900px) { .doc { grid-template-columns: 1fr; gap: 0; padding-top: 40px; } .toc { display: none; } }
+.toc { position: sticky; top: 92px; align-self: start; font-size: 0.92rem; }
+.toc p { margin: 0 0 10px; color: var(--dim); font-size: 0.85rem; }
+.toc ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--line); }
+.toc a { display: block; padding: 6px 0 6px 14px; margin-left: -1px; color: var(--muted); text-decoration: none; border-left: 1px solid transparent; }
+.toc a:hover { color: var(--text); }
+.toc a.on { color: var(--text); border-left-color: var(--text); }
+.doc-body > section { padding: 0 0 80px; scroll-margin-top: 90px; }
+.doc-body > section::before { display: none; }
+.doc-body > section + section { padding-top: 0; }
+.doc-body h2 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); margin-bottom: 10px; }
+.doc-body .intro { color: var(--muted); margin: 0 0 32px; font-size: 1.05rem; }
+.doc-body .steps { margin-top: 8px; }
+@media (max-width: 900px) { .flow-step .art { min-height: 0; } }
