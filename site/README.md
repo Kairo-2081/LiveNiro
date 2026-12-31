@@ -33,5 +33,5 @@ mkdir -p /tmp/site && cp -r site/. /tmp/site/ && cp -r docs/media /tmp/site/medi
 python3 -m http.server -d /tmp/site 8000
 ```
 
-Fonts: Anek Latin and JetBrains Mono, both under the SIL Open Font License
+Fonts: Geist and Geist Mono, under the SIL Open Font License
 (see `fonts/`).

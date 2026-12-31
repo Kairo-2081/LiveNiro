@@ -8,14 +8,15 @@
   <meta property="og:title" content="LiveNiro: your project, running in its README">
   <meta property="og:description" content="Add one file, push, and your README shows your project running. Free and open source.">
   <meta property="og:image" content="https://kairo-2081.github.io/LiveNiro/media-docs/hero.gif">
+  <meta name="theme-color" content="#050608">
   <link rel="icon" href="logo.png">
-  <link rel="preload" href="fonts/AnekLatin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="site-head">
     <div class="wrap">
-      <a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">LiveNiro<span class="live-dot" aria-hidden="true"></span></a>
+      <a class="brand" href="./"><img src="logo.png" alt="" width="26" height="26">LiveNiro</a>
       <nav class="nav" aria-label="Main">
         <a href="use.html">Use it</a>
         <a href="contribute.html">Contribute</a>
@@ -28,27 +29,62 @@
   <main>
     <section class="hero">
       <div class="wrap">
-        <div>
-          <h1>Your project, <span class="gold">running</span> in its README.</h1>
-          <p class="lead">LiveNiro is a GitHub Action. Add one file and push: it builds your game, app or website on GitHub's servers, plays it, and puts a live demo at the top of your README. Nothing to install.</p>
-          <div class="doors">
-            <a class="door use" href="use.html">
-              <strong>Use it</strong>
-              <span>One file, no install. Your demo is up in a minute or two.</span>
-            </a>
-            <a class="door" href="contribute.html">
-              <strong>Contribute</strong>
-              <span>Test it on your project, fix a stack, or add a new one.</span>
-            </a>
+        <span class="status"><i aria-hidden="true"></i>Free and open source GitHub Action</span>
+        <h1 class="chrome">Your project, running in its README.</h1>
+        <p class="lead">Add one file and push. LiveNiro builds your game, app or website on GitHub's servers, plays it, and puts a live demo at the top of your README. Nothing to install.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="use.html">Use LiveNiro</a>
+          <a class="btn btn-ghost" href="contribute.html">Contribute</a>
+        </div>
+        <div class="stage">
+          <div class="window" aria-label="A README with a LiveNiro demo playing">
+            <div class="window-bar"><b>README.md</b><span>your-project</span><span class="rec"><i aria-hidden="true"></i>Recorded on GitHub Actions</span></div>
+            <div class="window-body">
+              <div class="h">your-project</div>
+              <img src="media-docs/hero.gif" alt="LiveNiro demos playing one after another: a C++ game, a website, a console program and a Qt app" width="860" height="484">
+            </div>
           </div>
         </div>
-        <div class="readme" aria-label="A README with a LiveNiro demo playing">
-          <div class="readme-bar"><b>README.md</b><span>· your-project</span></div>
-          <div class="readme-body">
-            <div class="h">your-project</div>
-            <img src="media-docs/hero.gif" alt="LiveNiro demos playing one after another: a C++ game, a website, a console program and a Qt app" width="860" height="484">
-            <div class="cap">Recorded by LiveNiro on GitHub Actions</div>
-          </div>
+      </div>
+      <div class="hero-fade" aria-hidden="true"></div>
+    </section>
+
+    <div class="works">
+      <div class="wrap">
+        <p>Found, built and started on its own</p>
+        <ul>
+          <li>C and C++</li><li>iGraphics</li><li>Java</li><li>Python</li><li>Rust</li><li>Go</li><li>.NET</li><li>Flutter</li><li>Tauri</li><li>Godot</li><li>Node</li><li>Django</li><li>Flask</li>
+        </ul>
+      </div>
+    </div>
+
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>From a push to a playing demo</h2>
+          <p>Three things happen, all on GitHub's runners. This is a real run on a pygame game.</p>
+        </div>
+        <div class="flow">
+          <article class="flow-step">
+            <header><span>01</span><h3>You add one line</h3><p>In a workflow file, under the checkout step.</p></header>
+            <div class="art"><pre><span class="c">steps:</span>
+  - uses: actions/checkout@v5
+  - uses: <span class="s">Kairo-2081/LiveNiro@v0</span></pre></div>
+          </article>
+          <article class="flow-step">
+            <header><span>02</span><h3>It builds and plays it</h3><p>It works out the stack, installs it, and opens the app on a virtual screen.</p></header>
+            <div class="art"><pre class="log"><span class="dim">[liveniro]</span> Stack: <b>pygame</b>
+<span class="dim">[liveniro]</span> Python: Python 3.13.18
+<span class="dim">[liveniro]</span> Entry script: main.py
+<span class="dim">[liveniro]</span> Virtual screen :98 at 1280x720
+<span class="dim">[liveniro]</span> Found window: <b>"LiveNiro Bouncer"</b>
+<span class="dim">[liveniro]</span> Recording 720x420 for 6s
+<span class="dim">[liveniro]</span> <span class="ok">Done: .liveniro/demo.gif</span></pre></div>
+          </article>
+          <article class="flow-step">
+            <header><span>03</span><h3>Your README plays it</h3><p>The GIF is committed back and placed under your README's first heading.</p></header>
+            <div class="art"><img src="media-docs/pygame-bouncer.gif" alt="The pygame game LiveNiro recorded in that run" loading="lazy"></div>
+          </article>
         </div>
       </div>
     </section>
@@ -56,26 +92,27 @@
     <section>
       <div class="wrap">
         <div class="section-head">
-          <h2>One file, any kind of project</h2>
-          <p class="muted">LiveNiro works out what your project is from its files. Every clip below was recorded by LiveNiro itself, on GitHub's own runners.</p>
+          <h2>Any kind of project</h2>
+          <p>Every clip here was recorded by LiveNiro itself.</p>
         </div>
         <div class="stacks">
-          <figure class="stack" style="margin:0"><img src="media-docs/bounce-classic.gif" alt="Bounce Classic, an iGraphics game, being played" loading="lazy"><div><b>iGraphics</b><span class="muted">C++ game, played with keys</span></div></figure>
-          <figure class="stack" style="margin:0"><img src="media-docs/stacks/raylib-plain.gif" alt="A raylib game running" loading="lazy"><div><b>raylib</b><span class="muted">C game</span></div></figure>
-          <figure class="stack" style="margin:0"><img src="media-docs/pygame-bouncer.gif" alt="A pygame game running" loading="lazy"><div><b>pygame</b><span class="muted">Python game</span></div></figure>
-          <figure class="stack" style="margin:0"><img src="media-docs/bookverse-javafx.gif" alt="BookVerse, a JavaFX app, being clicked through" loading="lazy"><div><b>JavaFX</b><span class="muted">Desktop app, clicked through</span></div></figure>
-          <figure class="stack" style="margin:0"><img src="media-docs/stacks/qt-widgets.gif" alt="A Qt desktop app adding a task" loading="lazy"><div><b>Qt</b><span class="muted">Desktop app, typed into</span></div></figure>
-          <figure class="stack" style="margin:0"><img src="media-docs/stacks/web-static.gif" alt="A website being toured page by page" loading="lazy"><div><b>Websites</b><span class="muted">Toured page by page</span></div></figure>
+          <figure class="stack"><img src="media-docs/bounce-classic.gif" alt="Bounce Classic, an iGraphics game, being played" loading="lazy"><figcaption><b>iGraphics</b><span>C++ game, played with keys</span></figcaption></figure>
+          <figure class="stack"><img src="media-docs/bookverse-javafx.gif" alt="BookVerse, a JavaFX app, being clicked through" loading="lazy"><figcaption><b>JavaFX</b><span>App, clicked through</span></figcaption></figure>
+          <figure class="stack"><img src="media-docs/stacks/web-static.gif" alt="A website being toured page by page" loading="lazy"><figcaption><b>Websites</b><span>Toured page by page</span></figcaption></figure>
+          <figure class="stack"><img src="media-docs/stacks/qt-widgets.gif" alt="A Qt desktop app adding a task" loading="lazy"><figcaption><b>Qt</b><span>Typed into</span></figcaption></figure>
+          <figure class="stack"><img src="media-docs/stacks/sfml-cmake.gif" alt="An SFML game running" loading="lazy"><figcaption><b>SFML</b><span>C++ with CMake</span></figcaption></figure>
+          <figure class="stack"><img src="media-docs/stacks/term-c.gif" alt="A C console program answering a menu" loading="lazy"><figcaption><b>Console</b><span>Input typed for you</span></figcaption></figure>
         </div>
-        <div class="btn-row"><a class="btn btn-ghost" href="use.html#stacks">See every supported stack</a></div>
+        <div class="btn-row"><a class="btn btn-ghost" href="use.html#stacks">Every supported stack</a></div>
       </div>
     </section>
 
-    <section class="alt" id="showcase">
-      <div class="wrap">
+    <section id="showcase">
+      <div class="wrap showcase">
         <div class="section-head">
           <h2>Showcase</h2>
-          <p class="muted">Short films about LiveNiro from Niro Labs.</p>
+          <p>Short films about LiveNiro from Niro Labs, made for students who want their projects seen.</p>
+          <div class="btn-row"><a class="btn btn-ghost" href="contribute.html">Get your project featured</a></div>
         </div>
         <div class="reels" id="reels"></div>
       </div>
@@ -84,13 +121,20 @@
     <section id="contributors">
       <div class="wrap">
         <div class="section-head">
-          <h2>The people building it</h2>
-          <p class="muted">Every merged pull request puts your name here, with a line about what you did.</p>
+          <h2>Built in the open</h2>
+          <p>Every merged pull request puts your name here, with a line about what you did.</p>
         </div>
         <div class="people" id="people"></div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap">
+        <h2 class="chrome">Add one file. Watch it run.</h2>
+        <p class="lead" style="margin-inline:auto">Free for public repos, open source under MIT.</p>
         <div class="btn-row">
-          <a class="btn btn-gold" href="contribute.html">Become a contributor</a>
-          <a class="btn btn-ghost" href="https://github.com/Kairo-2081/LiveNiro">Star it on GitHub</a>
+          <a class="btn btn-primary" href="use.html">Use LiveNiro</a>
+          <a class="btn btn-ghost" href="https://github.com/Kairo-2081/LiveNiro">Star on GitHub</a>
         </div>
       </div>
     </section>
@@ -99,7 +143,7 @@
   <footer class="site-foot">
     <div class="wrap">
       <span>LiveNiro is a Niro Labs project. MIT licence.</span>
-      <span><a href="https://github.com/Kairo-2081/LiveNiro">Repository</a> · <a href="https://github.com/Kairo-2081/LiveNiro/issues">Issues</a></span>
+      <span><a href="https://github.com/Kairo-2081/LiveNiro">Repository</a> · <a href="https://github.com/Kairo-2081/LiveNiro/issues">Issues</a> · <a href="contribute.html">Contribute</a></span>
     </div>
   </footer>
   <script src="app.js" defer></script>
