@@ -2,22 +2,19 @@ name: Website
 
 on:
   push:
+    # every push to main, so a merged PR from a new contributor reaches the wall
     branches: [main]
-    paths: ["site/**", "docs/media/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
   # Refresh the contributors wall and the good first issues every day
   schedule:
     - cron: "17 3 * * *"
-  # and whenever a PR is merged or an issue changes
-  pull_request_target:
-    types: [closed]
+  # and whenever an issue changes
   issues:
     types: [opened, closed, reopened, labeled, unlabeled, edited]
 
 permissions:
   contents: read
   issues: read
-  pull-requests: read
   pages: write
   id-token: write
 
@@ -27,8 +24,6 @@ concurrency:
 
 jobs:
   deploy:
-    # A closed PR only matters if it was merged
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     environment:
       name: github-pages
