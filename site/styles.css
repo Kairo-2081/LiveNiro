@@ -96,7 +96,12 @@ h3 { font-size: 1.12rem; letter-spacing: -0.015em; line-height: 1.3; }
 /* stacks named under the hero */
 .works { padding: 56px 0 24px; text-align: center; }
 .works p { margin: 0 auto 14px; color: var(--dim); font-size: 0.92rem; }
-.works ul { list-style: none; padding: 0; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 28px; max-width: 1040px; color: var(--muted); font-weight: 500; }
+.works ul { list-style: none; padding: 0; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px 12px; max-width: 1140px; }
+.works li { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 72px; color: var(--muted); font-size: 0.8rem; font-weight: 500; }
+.works li img { width: 34px; height: 34px; opacity: 0.88; transition: opacity 0.2s, transform 0.2s; }
+.works li:hover img { opacity: 1; transform: translateY(-2px); }
+.works li:hover { color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .works li img { transition: none; } .works li:hover img { transform: none; } }
 
 /* ---------- sections ---------- */
 section { padding: 110px 0; }
