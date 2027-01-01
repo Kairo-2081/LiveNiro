@@ -5,11 +5,11 @@
 int main() {
     sf::RenderWindow window(sf::VideoMode(720, 420), "LiveNiro SFML Orbits");
     window.setFramerateLimit(60);
-    const sf::Color colors[] = {{255, 93, 143}, {255, 209, 102}, {6, 214, 160}, {76, 201, 240}};
+    const sf::Color colors[] = {{120, 160, 255}, {232, 236, 244}, {61, 123, 255}, {150, 205, 255}};
     sf::CircleShape sun(34.f);
     sun.setOrigin(34.f, 34.f);
     sun.setPosition(360.f, 210.f);
-    sun.setFillColor({255, 190, 60});
+    sun.setFillColor({255, 214, 140});
     sf::ConvexShape ship(3);
     ship.setPoint(0, {0.f, -14.f});
     ship.setPoint(1, {10.f, 12.f});
@@ -26,7 +26,7 @@ int main() {
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) pos.x += 5.f;
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Up)) pos.y -= 5.f;
         if (sf::Keyboard::isKeyPressed(sf::Keyboard::Down)) pos.y += 5.f;
-        window.clear({20, 14, 40});
+        window.clear({7, 9, 14});
         for (int i = 0; i < 60; ++i) {  // stars
             sf::CircleShape s(1.2f);
             s.setPosition(std::fmod(i * 97.f, 720.f), std::fmod(i * 53.f + t * 8.f, 420.f));
@@ -40,7 +40,7 @@ int main() {
             orbit.setOrigin(r, r);
             orbit.setPosition(360.f, 210.f);
             orbit.setFillColor(sf::Color::Transparent);
-            orbit.setOutlineColor({255, 255, 255, 30});
+            orbit.setOutlineColor({255, 255, 255, 22});
             orbit.setOutlineThickness(1.f);
             window.draw(orbit);
             sf::CircleShape p(9.f + i * 2.f);

@@ -16,13 +16,15 @@ int main(int argc, char *argv[]) {
     window.setWindowTitle("LiveNiro Qt Tasks");
     window.resize(640, 420);
     window.setStyleSheet(
-        "QWidget { background: #17112b; color: #f5f3ff; font-size: 15px; }"
-        "QLineEdit, QListWidget { background: #241b3d; border: 1px solid #3b2f5c; border-radius: 8px; padding: 6px; }"
-        "QPushButton { background: #8b5cf6; border: none; border-radius: 8px; padding: 8px 18px; font-weight: bold; }"
-        "QProgressBar { background: #241b3d; border: none; border-radius: 6px; height: 14px; text-align: center; }"
-        "QProgressBar::chunk { background: #ec4899; border-radius: 6px; }");
+        "QWidget { background: #f6f7f9; color: #0b0c0f; font-size: 15px; }"
+        "QLineEdit, QListWidget { background: #ffffff; border: 1px solid #dcdfe6; border-radius: 10px; padding: 8px; }"
+        "QLineEdit:focus { border: 1px solid #3d7bff; }"
+        "QListWidget::item { padding: 6px 4px; border-bottom: 1px solid #eef0f3; }"
+        "QPushButton { background: #0b0c0f; color: #ffffff; border: none; border-radius: 10px; padding: 9px 20px; font-weight: 600; }"
+        "QProgressBar { background: #e7e9ee; border: none; border-radius: 4px; max-height: 8px; color: transparent; }"
+        "QProgressBar::chunk { background: #3d7bff; border-radius: 4px; }");
 
-    auto *title = new QLabel("<b style='font-size:22px'>Sprint board</b>");
+    auto *title = new QLabel("<span style='font-size:22px; font-weight:600'>Sprint board</span>");
     auto *input = new QLineEdit;
     input->setPlaceholderText("New task...");
     auto *add = new QPushButton("Add");

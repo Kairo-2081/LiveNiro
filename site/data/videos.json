@@ -1,14 +1,14 @@
 [
   {
     "title": "Your project, in its README",
-    "note": "What LiveNiro does, in 45 seconds. Bangla voiceover.",
-    "src": "media/liveniro-reel-stars.mp4",
-    "poster": "media/liveniro-reel-stars.jpg"
+    "note": "What LiveNiro does, from one line in a workflow to a demo anyone can play. English voiceover.",
+    "src": "media/liveniro-reel-stars-en.mp4",
+    "poster": "media/liveniro-reel-stars-en.jpg"
   },
   {
     "title": "Your iGraphics term project, live",
-    "note": "A BUET-style iGraphics game, recorded and toured by LiveNiro. Bangla voiceover.",
-    "src": "media/liveniro-igraphics.mp4",
-    "poster": "media/liveniro-igraphics.jpg"
+    "note": "A BUET-style iGraphics game, built, played and toured by LiveNiro. English voiceover.",
+    "src": "media/liveniro-igraphics-en.mp4",
+    "poster": "media/liveniro-igraphics-en.jpg"
   }
 ]

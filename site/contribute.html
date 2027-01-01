@@ -7,6 +7,7 @@
   <meta name="description" content="Test LiveNiro on your own project, or change the code: how to start, where things live, and what contributors get.">
   <link rel="icon" href="logo.png">
   <link rel="preload" href="fonts/Geist.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/InstrumentSerif.woff2" as="font" type="font/woff2" crossorigin>
   <meta name="theme-color" content="#050608">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -26,7 +27,7 @@
   <main>
     <div class="page-head">
       <div class="wrap">
-        <h1 class="chrome">Help LiveNiro see more projects.</h1>
+        <h1>Help LiveNiro see <em>more projects.</em></h1>
         <p class="lead">LiveNiro only knows the projects it has seen. A first-year game, an OOP lab app, a course project with a strange folder layout: each one you try teaches it something.</p>
         <div class="btn-row"><a class="btn btn-primary" href="#start">Pick a first issue</a>
           <a class="btn btn-ghost" href="https://github.com/Kairo-2081/LiveNiro/blob/main/CONTRIBUTING.md">Read CONTRIBUTING.md</a></div>
@@ -148,8 +149,15 @@ LN_DURATION=6 LN_ACTIONS=$'wait 0.5\nhold Left 1.5' \
 
   <footer class="site-foot">
     <div class="wrap">
-      <span>LiveNiro is a Niro Labs project. MIT licence.</span>
-      <span><a href="https://github.com/Kairo-2081/LiveNiro">Repository</a> · <a href="use.html">Use it</a></span>
+      <div class="foot-brand">
+        <a class="brand" href="./"><img src="logo.png" alt="" width="26" height="26">LiveNiro</a>
+        <p>Your project, running in its README. A Niro Labs project, MIT licence.</p>
+      </div>
+      <nav class="foot-cols" aria-label="Footer">
+        <div><h4>Product</h4><a href="use.html">Use it</a><a href="use.html#stacks">Supported stacks</a><a href="index.html#showcase">Showcase</a></div>
+        <div><h4>Community</h4><a href="contribute.html">Contribute</a><a href="https://github.com/Kairo-2081/LiveNiro/labels/good%20first%20issue">Good first issues</a><a href="index.html#contributors">Contributors</a></div>
+        <div><h4>Source</h4><a href="https://github.com/Kairo-2081/LiveNiro">Repository</a><a href="https://github.com/Kairo-2081/LiveNiro/issues">Issues</a><a href="https://github.com/Kairo-2081/LiveNiro/blob/main/LICENSE">Licence</a></div>
+      </nav>
     </div>
   </footer>
   <script src="app.js" defer></script>
