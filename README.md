@@ -149,19 +149,19 @@ build system, installs the libraries and starts the app by itself.
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/stacks/sfml-cmake.gif" alt="SFML orbits demo recorded by LiveNiro" width="100%"><br><b>C++ · SFML · CMake</b><br><sub>arrow keys steer the ship</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/sdl2-make.gif" alt="SDL2 falling blocks demo recorded by LiveNiro" width="100%"><br><b>C · SDL2 · Makefile</b><br><sub>catch the blocks</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/raylib-plain.gif" alt="raylib comet demo recorded by LiveNiro" width="100%"><br><b>C · raylib · one file</b><br><sub>no build system at all</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/sfml-cmake.gif" alt="SFML orbits demo recorded by LiveNiro" width="100%"><br><img src="./docs/media/logos/sfml.svg" width="16" height="16" alt=""> <b>C++ · SFML · CMake</b><br><sub>arrow keys steer the ship</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/sdl2-make.gif" alt="SDL2 falling blocks demo recorded by LiveNiro" width="100%"><br><img src="./docs/media/logos/c.svg" width="16" height="16" alt=""> <b>C · SDL2 · Makefile</b><br><sub>catch the blocks</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/raylib-plain.gif" alt="raylib comet demo recorded by LiveNiro" width="100%"><br><img src="./docs/media/logos/raylib.svg" width="16" height="16" alt=""> <b>C · raylib · one file</b><br><sub>no build system at all</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/stacks/qt-widgets.gif" alt="Qt task board recorded by LiveNiro, a task being typed and added" width="100%"><br><b>C++ · Qt 6 Widgets</b><br><sub>types a task, presses Enter</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/swing-plain.gif" alt="Java Swing equalizer recorded by LiveNiro, the Add bar button clicked three times" width="100%"><br><b>Java · Swing · plain sources</b><br><sub>clicks "Add bar" three times</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/tkinter-app.gif" alt="tkinter reading list recorded by LiveNiro, a book being added" width="100%"><br><b>Python · tkinter</b><br><sub>adds a book to the list</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/qt-widgets.gif" alt="Qt task board recorded by LiveNiro, a task being typed and added" width="100%"><br><img src="./docs/media/logos/qt.svg" width="16" height="16" alt=""> <b>C++ · Qt 6 Widgets</b><br><sub>types a task, presses Enter</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/swing-plain.gif" alt="Java Swing equalizer recorded by LiveNiro, the Add bar button clicked three times" width="100%"><br><img src="./docs/media/logos/openjdk.svg" width="16" height="16" alt=""> <b>Java · Swing · plain sources</b><br><sub>clicks "Add bar" three times</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/tkinter-app.gif" alt="tkinter reading list recorded by LiveNiro, a book being added" width="100%"><br><img src="./docs/media/logos/python.svg" width="16" height="16" alt=""> <b>Python · tkinter</b><br><sub>adds a book to the list</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/stacks/tauri-hello.gif" alt="A Tauri notes app recorded by LiveNiro: a note is typed and added" width="100%"><br><b>Rust + web · Tauri 2</b><br><sub>WebKitGTK window, a note typed in</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/flutter-counter.gif" alt="A Flutter desktop counter recorded by LiveNiro, counting up with the arrow keys" width="100%"><br><b>Dart · Flutter desktop</b><br><sub>no <code>linux/</code> folder: it's generated</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/kotlin-compose.gif" alt="A Kotlin Compose Multiplatform desktop app recorded by LiveNiro, books added with a button" width="100%"><br><b>Kotlin · Compose Multiplatform</b><br><sub><code>./gradlew run</code>, Skia in software</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/tauri-hello.gif" alt="A Tauri notes app recorded by LiveNiro: a note is typed and added" width="100%"><br><img src="./docs/media/logos/tauri.svg" width="16" height="16" alt=""> <b>Rust + web · Tauri 2</b><br><sub>WebKitGTK window, a note typed in</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/flutter-counter.gif" alt="A Flutter desktop counter recorded by LiveNiro, counting up with the arrow keys" width="100%"><br><img src="./docs/media/logos/flutter.svg" width="16" height="16" alt=""> <b>Dart · Flutter desktop</b><br><sub>no <code>linux/</code> folder: it's generated</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/kotlin-compose.gif" alt="A Kotlin Compose Multiplatform desktop app recorded by LiveNiro, books added with a button" width="100%"><br><img src="./docs/media/logos/kotlin.svg" width="16" height="16" alt=""> <b>Kotlin · Compose Multiplatform</b><br><sub><code>./gradlew run</code>, Skia in software</sub></td>
 </tr>
 </table>
 
@@ -169,14 +169,14 @@ build system, installs the libraries and starts the app by itself.
 
 <table>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/stacks/web-static.gif" alt="A static website toured automatically by LiveNiro: the pointer clicks through its pages" width="100%"><br><b>Static site · auto-tour</b><br><sub>no script: it follows the site's links</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/web-flask.gif" alt="A Flask app recorded by LiveNiro: a task is typed into a form and added" width="100%"><br><b>Python · Flask</b><br><sub><code>fill #task …</code>, <code>click #add</code></sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/web-vite.gif" alt="A Vite app recorded by LiveNiro: a button is clicked three times" width="100%"><br><b>JavaScript · Vite</b><br><sub>npm install, dev server, port found</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/web-static.gif" alt="A static website toured automatically by LiveNiro: the pointer clicks through its pages" width="100%"><br><img src="./docs/media/logos/html5.svg" width="16" height="16" alt=""> <b>Static site · auto-tour</b><br><sub>no script: it follows the site's links</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/web-flask.gif" alt="A Flask app recorded by LiveNiro: a task is typed into a form and added" width="100%"><br><img src="./docs/media/logos/flask.svg" width="16" height="16" alt=""> <b>Python · Flask</b><br><sub><code>fill #task …</code>, <code>click #add</code></sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/web-vite.gif" alt="A Vite app recorded by LiveNiro: a button is clicked three times" width="100%"><br><img src="./docs/media/logos/vite.svg" width="16" height="16" alt=""> <b>JavaScript · Vite</b><br><sub>npm install, dev server, port found</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center"><img src="./docs/media/stacks/term-c.gif" alt="A console C banking program recorded by LiveNiro: deposits and withdrawals typed into the menu" width="100%"><br><b>C · console</b><br><sub>a menu program, answers typed</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/term-python.gif" alt="A console Python quiz recorded by LiveNiro: answers typed in a terminal" width="100%"><br><b>Python · console</b><br><sub>a quiz, answered in the terminal</sub></td>
-<td width="33%" align="center"><img src="./docs/media/stacks/rust-macroquad.gif" alt="A Rust macroquad game recorded by LiveNiro" width="100%"><br><b>Rust · macroquad</b><br><sub><code>cargo build --release</code>, binary found</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/term-c.gif" alt="A console C banking program recorded by LiveNiro: deposits and withdrawals typed into the menu" width="100%"><br><img src="./docs/media/logos/c.svg" width="16" height="16" alt=""> <b>C · console</b><br><sub>a menu program, answers typed</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/term-python.gif" alt="A console Python quiz recorded by LiveNiro: answers typed in a terminal" width="100%"><br><img src="./docs/media/logos/python.svg" width="16" height="16" alt=""> <b>Python · console</b><br><sub>a quiz, answered in the terminal</sub></td>
+<td width="33%" align="center"><img src="./docs/media/stacks/rust-macroquad.gif" alt="A Rust macroquad game recorded by LiveNiro" width="100%"><br><img src="./docs/media/logos/rust.svg" width="16" height="16" alt=""> <b>Rust · macroquad</b><br><sub><code>cargo build --release</code>, binary found</sub></td>
 </tr>
 </table>
 

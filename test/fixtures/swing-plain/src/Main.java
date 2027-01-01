@@ -14,14 +14,15 @@ public class Main {
                     super.paintComponent(g);
                     Graphics2D g2 = (Graphics2D) g;
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                    g2.setColor(new Color(20, 14, 40));
+                    g2.setColor(new Color(7, 9, 14));
                     g2.fillRect(0, 0, getWidth(), getHeight());
                     double t = System.currentTimeMillis() / 300.0;
                     int w = (getWidth() - 40) / bars[0];
                     for (int i = 0; i < bars[0]; i++) {
                         int h = (int) (40 + 110 * (1 + Math.sin(t + i * 0.7)) );
-                        float hue = 0.75f + i * 0.03f;
-                        g2.setColor(Color.getHSBColor(hue % 1f, 0.6f, 0.95f));
+                        // blue to pale blue across the bars
+                        float k = bars[0] > 1 ? i / (float) (bars[0] - 1) : 0f;
+                        g2.setColor(new Color((int) (61 + k * 130), (int) (123 + k * 95), 255));
                         g2.fillRoundRect(20 + i * w + 4, getHeight() - h - 20, w - 8, h, 12, 12);
                     }
                 }
@@ -35,7 +36,13 @@ public class Main {
                 bars[0] = Math.min(bars[0] + 1, 24);
                 count.setText(bars[0] + " bars");
             });
+            add.setBackground(new Color(61, 123, 255));
+            add.setForeground(Color.WHITE);
+            add.setFocusPainted(false);
+            add.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
+            count.setForeground(new Color(200, 208, 222));
             JPanel controls = new JPanel(new FlowLayout(FlowLayout.LEFT, 16, 10));
+            controls.setBackground(new Color(14, 17, 24));
             controls.add(add);
             controls.add(count);
 

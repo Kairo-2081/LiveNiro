@@ -15,7 +15,8 @@ int main(void) {
     srand(7);
     for (int i = 0; i < 8; i++) {
         blocks[i] = (SDL_Rect){40 + i * 82, -(rand() % 400), 34, 34};
-        cols[i] = (SDL_Color){(Uint8)(80 + rand() % 175), (Uint8)(80 + rand() % 175), (Uint8)(120 + rand() % 135), 255};
+        int shade = rand() % 3;  /* three blues, from deep to pale */
+        cols[i] = shade == 0 ? (SDL_Color){61, 123, 255, 255} : shade == 1 ? (SDL_Color){106, 168, 255, 255} : (SDL_Color){198, 219, 255, 255};
     }
     int caught = 0, running = 1;
     while (running) {
@@ -25,7 +26,7 @@ int main(void) {
         paddle.x += (k[SDL_SCANCODE_RIGHT] - k[SDL_SCANCODE_LEFT]) * 8;
         if (paddle.x < 0) paddle.x = 0;
         if (paddle.x > W - paddle.w) paddle.x = W - paddle.w;
-        SDL_SetRenderDrawColor(r, 18, 22, 38, 255);
+        SDL_SetRenderDrawColor(r, 7, 9, 14, 255);
         SDL_RenderClear(r);
         for (int i = 0; i < 8; i++) {
             blocks[i].y += 3 + i % 3;
@@ -38,7 +39,7 @@ int main(void) {
         SDL_RenderFillRect(r, &paddle);
         for (int i = 0; i < caught && i < 40; i++) {  /* score as a row of pips */
             SDL_Rect pip = {12 + i * 12, 12, 8, 8};
-            SDL_SetRenderDrawColor(r, 255, 209, 102, 255);
+            SDL_SetRenderDrawColor(r, 61, 123, 255, 255);
             SDL_RenderFillRect(r, &pip);
         }
         SDL_RenderPresent(r);

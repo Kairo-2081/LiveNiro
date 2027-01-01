@@ -1,7 +1,7 @@
 """LiveNiro fixture: tkinter, standard library only. A reading list with a spinning progress ring."""
 import tkinter as tk
 
-BG, CARD, TEXT, ACCENT = "#17112b", "#241b3d", "#f5f3ff", "#8b5cf6"
+BG, CARD, TEXT, ACCENT = "#f6f7f9", "#ffffff", "#0b0c0f", "#3d7bff"
 
 
 def main():
@@ -16,7 +16,7 @@ def main():
     row.pack(fill="x", padx=24)
     entry = tk.Entry(row, font=("DejaVu Sans", 13), bg=CARD, fg=TEXT, insertbackground=TEXT, relief="flat")
     entry.pack(side="left", fill="x", expand=True, ipady=6)
-    books = tk.Listbox(root, font=("DejaVu Sans", 13), bg=CARD, fg=TEXT, relief="flat", height=8,
+    books = tk.Listbox(root, font=("DejaVu Sans", 13), bg=CARD, fg=TEXT, relief="flat", height=8, highlightbackground="#dcdfe6",
                        selectbackground=ACCENT, highlightthickness=0)
 
     def add(_event=None):
@@ -24,8 +24,8 @@ def main():
             books.insert("end", entry.get().strip())
             entry.delete(0, "end")
 
-    tk.Button(row, text="Add", command=add, font=("DejaVu Sans", 12, "bold"), bg=ACCENT, fg=TEXT,
-              activebackground="#7c3aed", relief="flat", padx=16).pack(side="left", padx=(10, 0))
+    tk.Button(row, text="Add", command=add, font=("DejaVu Sans", 12, "bold"), bg="#0b0c0f", fg="#ffffff",
+              activebackground="#2b2d33", activeforeground="#ffffff", relief="flat", padx=16).pack(side="left", padx=(10, 0))
     entry.bind("<Return>", add)
     for title in ("The Alchemist", "Clean Code", "Dune"):
         books.insert("end", title)
@@ -37,7 +37,7 @@ def main():
 
     def spin():
         ring.delete("all")
-        ring.create_arc(5, 5, 35, 35, start=angle[0], extent=270, style="arc", outline="#ec4899", width=5)
+        ring.create_arc(5, 5, 35, 35, start=angle[0], extent=270, style="arc", outline=ACCENT, width=5)
         angle[0] = (angle[0] - 8) % 360
         root.after(30, spin)
 
