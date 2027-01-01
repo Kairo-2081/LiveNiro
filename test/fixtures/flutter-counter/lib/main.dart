@@ -11,7 +11,8 @@ class StreakApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         title: 'Reading streak',
         debugShowCheckedModeBanner: false,
-        theme: ThemeData(colorSchemeSeed: const Color(0xFF2BB3A3), brightness: Brightness.dark, useMaterial3: true),
+        theme: ThemeData(colorSchemeSeed: const Color(0xFF3D7BFF), brightness: Brightness.light, useMaterial3: true,
+            scaffoldBackgroundColor: const Color(0xFFF6F7F9)),
         home: const StreakPage(),
       );
 }
@@ -44,8 +45,8 @@ class _StreakPageState extends State<StreakPage> {
         appBar: AppBar(title: const Text('Reading streak')),
         body: Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('$days', style: TextStyle(fontSize: 120, fontWeight: FontWeight.bold, color: scheme.primary)),
-            Text(days == 1 ? 'day in a row' : 'days in a row', style: const TextStyle(fontSize: 24)),
+            Text('$days', style: const TextStyle(fontSize: 128, fontWeight: FontWeight.w700, color: Color(0xFF0B0C0F), letterSpacing: -4)),
+            Text(days == 1 ? 'day in a row' : 'days in a row', style: const TextStyle(fontSize: 24, color: Color(0xFF3D7BFF), fontWeight: FontWeight.w600)),
             const SizedBox(height: 24),
             Text('Up adds a day, Down takes one away', style: TextStyle(color: scheme.outline)),
           ]),

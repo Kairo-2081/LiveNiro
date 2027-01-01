@@ -26,18 +26,18 @@ fun main() = application {
             else false
         },
     ) {
-        MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFA574EB))) {
+        MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF0B0C0F))) {
             Column(
-                Modifier.fillMaxSize().background(Color(0xFF151F37)).padding(32.dp),
+                Modifier.fillMaxSize().background(Color(0xFFF6F7F9)).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("$books", fontSize = 120.sp, fontWeight = FontWeight.Bold, color = Color(0xFFA574EB))
-                Text(if (books == 1) "book on the shelf" else "books on the shelf", fontSize = 24.sp, color = Color.White)
+                Text("$books", fontSize = 128.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0B0C0F))
+                Text(if (books == 1) "book on the shelf" else "books on the shelf", fontSize = 24.sp, color = Color(0xFF3D7BFF), fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = { books++ }) { Text("Add a book") }
                 Spacer(Modifier.height(12.dp))
-                Text("Up adds a book, Down takes one off", color = Color(0xFF9AA6C6))
+                Text("Up adds a book, Down takes one off", color = Color(0xFF6B7280))
             }
         }
     }

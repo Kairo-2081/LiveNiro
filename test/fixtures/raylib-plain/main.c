@@ -16,13 +16,13 @@ int main(void) {
         for (int i = 23; i > 0; i--) trail[i] = trail[i - 1];
         trail[0] = ball;
         BeginDrawing();
-        ClearBackground((Color){16, 12, 32, 255});
-        DrawText("raylib + LiveNiro", 20, 16, 28, (Color){245, 243, 255, 255});
-        DrawText(TextFormat("bounces: %d", score), 560, 22, 20, (Color){183, 172, 207, 255});
+        ClearBackground((Color){7, 9, 14, 255});
+        DrawText("raylib + LiveNiro", 20, 16, 28, (Color){240, 243, 250, 255});
+        DrawText(TextFormat("bounces: %d", score), 560, 22, 20, (Color){140, 150, 170, 255});
         for (int i = 23; i >= 0; i--)
-            DrawCircleV(trail[i], 16 - i * 0.6f, Fade((Color){236, 72, 153, 255}, 1.0f - i / 24.0f));
-        DrawCircleV(ball, 16, (Color){139, 92, 246, 255});
-        DrawRing((Vector2){360, 230}, 60, 64, GetTime() * 90, GetTime() * 90 + 270, 40, (Color){52, 211, 153, 255});
+            DrawCircleV(trail[i], 16 - i * 0.6f, Fade((Color){61, 123, 255, 255}, 0.8f * (1.0f - i / 24.0f)));
+        DrawCircleV(ball, 16, (Color){240, 244, 255, 255});
+        DrawRing((Vector2){360, 230}, 60, 64, GetTime() * 90, GetTime() * 90 + 270, 40, (Color){106, 168, 255, 255});
         EndDrawing();
     }
     CloseWindow();
