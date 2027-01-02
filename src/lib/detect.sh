@@ -6,7 +6,7 @@
 # Imports that mean "this Python project opens a window".
 PY_GUI_IMPORTS='pygame|pyglet|arcade|tkinter|Tkinter|turtle|customtkinter|ttkbootstrap|PyQt5|PyQt6|PySide2|PySide6|kivy|dearpygui|wx|pyray|raylib'
 # Python web frameworks.
-PY_WEB='Flask\(__name__|=\s*FastAPI\(|^\s*import\s+(streamlit|gradio)'
+PY_WEB='Flask\(__name__|=\s*FastAPI\(|^\s*import\s+(streamlit|gradio)(\s|$)|^\s*from\s+(streamlit|gradio)\s+import\s'
 # Includes / CMake packages that mean "this C or C++ project opens a window".
 CPP_GUI_MARKERS='SFML/|SDL2?/SDL\.h|<SDL\.h>|raylib\.h|raylib-cpp\.hpp|FetchContent_Declare\(\s*raylib|GLFW/glfw3\.h|GL/glut\.h|GL/freeglut|<Q[A-Z][A-Za-z]+>|QApplication|QtWidgets|gtk/gtk\.h|<wx/|find_package\(\s*(SFML|SDL2|raylib|glfw3|GLUT|OpenGL|Qt[56]|GTK|wxWidgets)'
 

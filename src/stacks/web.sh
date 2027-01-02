@@ -32,8 +32,8 @@ web_kind() {
   if [ -n "$(find_files . 2 manage.py | head -1)" ]; then echo django; return; fi
   if find_files . 3 '*.py' | xargs -r grep -lE 'Flask\(__name__' 2>/dev/null | grep -q .; then echo flask; return; fi
   if find_files . 3 '*.py' | xargs -r grep -lE '=\s*FastAPI\(' 2>/dev/null | grep -q .; then echo fastapi; return; fi
-  if find_files . 3 '*.py' | xargs -r grep -lE '^\s*import\s+streamlit' 2>/dev/null | grep -q .; then echo streamlit; return; fi
-  if find_files . 3 '*.py' | xargs -r grep -lE '^\s*import\s+gradio' 2>/dev/null | grep -q .; then echo gradio; return; fi
+  if find_files . 3 '*.py' | xargs -r grep -lE '^\s*(import\s+streamlit(\s|$)|from\s+streamlit\s+import\s)' 2>/dev/null | grep -q .; then echo streamlit; return; fi
+  if find_files . 3 '*.py' | xargs -r grep -lE '^\s*(import\s+gradio(\s|$)|from\s+gradio\s+import\s)' 2>/dev/null | grep -q .; then echo gradio; return; fi
   for f in pom.xml build.gradle build.gradle.kts; do
     if [ -f "$f" ] && grep -q 'spring-boot' "$f"; then echo spring; return; fi
   done
@@ -143,12 +143,12 @@ stack_setup() {
       WEB_PORTS=8000 ;;
     streamlit)
       web_python_env streamlit:streamlit
-      local f; f="$(py_file_with '^\s*import\s+streamlit')"
+      local f; f="$(py_file_with '^\s*(import\s+streamlit(\s|$)|from\s+streamlit\s+import\s)')"
       WEB_SERVER="exec \"$WEB_VENV/bin/python\" -m streamlit run $f --server.headless true --server.port 8501 --browser.gatherUsageStats false"
       WEB_PORTS=8501 ;;
     gradio)
       web_python_env gradio:gradio
-      local f; f="$(py_file_with '^\s*import\s+gradio')"
+      local f; f="$(py_file_with '^\s*(import\s+gradio(\s|$)|from\s+gradio\s+import\s)')"
       WEB_SERVER="GRADIO_SERVER_PORT=7860 exec \"$WEB_VENV/bin/python\" $f"
       WEB_PORTS=7860 ;;
     spring)
